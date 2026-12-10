@@ -147,6 +147,13 @@ async function handleRequest(request, env, ctx) {
       // scores de tous les matchs partagés et les relaie à tous les spectateurs.
       // "hub" (3 lettres) ne peut jamais entrer en collision avec un ancien code
       // de match (4 à 12 caractères).
+      if (code === "count") {
+        if (!env.LIVE_HUB) return jsonResponse({ live: 0 });
+        const res = await env.LIVE_HUB.get(env.LIVE_HUB.idFromName("main")).fetch(request);
+        const h = new Headers(res.headers);
+        h.set("Cache-Control", "public, max-age=10");
+        return new Response(res.body, { status: res.status, headers: h });
+      }
       if (code === "hub") {
         if (!env.LIVE_HUB) {
           return jsonResponse({ error: "La page Live n'est pas encore configurée sur ce déploiement." }, 500);
@@ -288,6 +295,7 @@ const LIVE_MAX_MATCHES = 150;          // plafond de matchs affichés en même t
 const LIVE_MAX_IDS_PER_SOCKET = 3;     // un scoreur n'a besoin que d'un match
 const LIVE_MIN_GAP_MS = 200;           // anti-flood : 1 message / 200 ms / connexion
 const LIVE_STALE_MS = 3 * 3600 * 1000; // match en cours sans nouvelle depuis 3 h : retiré
+const LIVE_ACTIVE_MS = 10 * 60 * 1000;  // compté « en direct » s'il a donné signe de vie depuis 10 min
 const LIVE_DONE_KEEP_MS = 2 * 3600 * 1000; // match terminé : reste visible 2 h
 const LIVE_SWEEP_MS = 5 * 60 * 1000;
 
@@ -341,6 +349,15 @@ export class LiveHub {
   }
 
   async fetch(request) {
+    // Nombre de matchs en cours (affiché sur l'accueil) : simple lecture, sans WebSocket.
+    if (new URL(request.url).pathname.endsWith("/count")) {
+      const now = Date.now();
+      let live = 0;
+      for (const m of this.matches.values()) {
+        if (!m.matchOver && now - m.updatedAt < LIVE_ACTIVE_MS) live++;
+      }
+      return new Response(JSON.stringify({ live }), { headers: { "Content-Type": "application/json" } });
+    }
     if (request.headers.get("Upgrade") !== "websocket") {
       return new Response("Cette route n'accepte que les connexions WebSocket.", { status: 426 });
     }

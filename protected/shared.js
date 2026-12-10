@@ -9,9 +9,21 @@ function t(key, vars) {
   return str;
 }
 
+// Bandeau des noms (équipes + joueurs) en gros, au-dessus des stats du match.
+function renderStatsNames() {
+  const el = document.getElementById('statsNames');
+  if (!el || typeof players === 'undefined') return;
+  const col = (cls, label, a, b) =>
+    `<div class="sn ${cls}"><div class="sn-label">${escapeHtml(label)}</div><div class="sn-p">${escapeHtml(a)}</div><div class="sn-p">${escapeHtml(b)}</div></div>`;
+  const la = (typeof teamLabelA === 'string' && teamLabelA.trim()) || t('team_a');
+  const lb = (typeof teamLabelB === 'string' && teamLabelB.trim()) || t('team_b');
+  el.innerHTML = col('a', la, players.j1, players.j2) + col('b', lb, players.j3, players.j4);
+}
+
 function onTeamLabelInput(side) {
   const val = document.getElementById('teamLabel' + side).value.slice(0, 24);
   if (side === 'A') teamLabelA = val; else teamLabelB = val;
+  renderStatsNames();
   saveProgress();
   if (liveShareCode) pushLiveState();
 }

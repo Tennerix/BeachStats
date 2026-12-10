@@ -246,6 +246,19 @@ input:checked+.slider:before{transform:translateX(26px)}
 .hero-actions .live-btn{border-color:var(--red);color:var(--red)}
 .hero-actions .live-btn::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--red);animation:live-dot 1.4s ease-in-out infinite}
 @keyframes live-dot{0%,100%{opacity:1}50%{opacity:.25}}
+.hero-actions .live-btn .live-count{display:none;min-width:18px;height:18px;padding:0 6px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.hero-actions .live-btn.has-live .live-count{display:inline-block}
+.hero-actions .live-btn.unk{opacity:.6}
+.hero-actions .live-btn.unk::before,.hero-actions .live-btn.off::before{background:var(--muted);animation:none}
+.hero-actions .live-btn.off{border-color:var(--border);color:var(--muted);opacity:.5;pointer-events:none}
+/* ── mise en page : actions d'en-tête alignées, boutons de niveau réguliers ── */
+.hero-actions{gap:10px;margin-top:1rem}
+.hero-actions .history-btn,.hero-actions .tournament-btn,.hero-actions .live-btn{height:42px;font-size:13px;letter-spacing:1.5px}
+.hero-row2{gap:10px}
+.chips{margin-top:1rem}
+.btn-stat{min-height:48px;padding:11px 14px;gap:10px;font-size:14.5px;letter-spacing:1.2px}
+.btn-stat .arrow{display:none}
+.paid-badge{font-size:9px;padding:2px 6px}
 .match-name-field{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:0 0 .75rem;transition:border-color .2s}
 .match-name-field:focus-within{border-color:var(--gold)}
 .match-name-field i{font-size:17px;color:var(--gold);flex-shrink:0}
@@ -312,7 +325,7 @@ if ('serviceWorker' in navigator) {
     <a class="history-btn" href="/compte" id="accountBtn"><i class="ti ti-user"></i><span data-i18n="account_btn">Compte</span></a>
     <div class="hero-row2">
       <a class="history-btn tournament-btn" href="/tournoi" id="tournamentBtn"><i class="ti ti-tournament"></i><span data-i18n="tournament_btn">Tournoi</span></a>
-      <a class="history-btn live-btn" href="/live" id="liveBtn"><span data-i18n="live_btn">Live</span></a>
+      <a class="history-btn live-btn unk" href="/live" id="liveBtn"><span data-i18n="live_btn">Live</span><span class="live-count" id="liveCount"></span></a>
     </div>
   </div>
   <div class="bt-card">
@@ -412,7 +425,7 @@ if ('serviceWorker' in navigator) {
       <li><b>Stats intermédiaires</b> : en plus, le type de coup joué (service, smash, amorti, lob…).</li>
       <li><b>Stats avancées et Pro</b> : coup droit ou revers, zones de service, cartographie du terrain zone par zone et schéma de statistiques détaillé.</li>
       <li><b>Historique et PDF</b> : retrouve tes matchs passés et télécharge un bilan en PDF. Avec un compte, ton historique se synchronise entre tes appareils.</li>
-      <li><b>Partage en direct</b> : un code à donner à tes amis ou à ton coach pour suivre le score en direct.</li>
+      <li><b>Page Live</b> : tous les matchs partagés en direct au même endroit, classés par tournoi, que tout le monde peut suivre.</li>
     </ul>
 
     <h2>Questions fréquentes</h2>
@@ -434,7 +447,7 @@ if ('serviceWorker' in navigator) {
     </details>
     <details>
       <summary>Comment suivre un match en direct ?</summary>
-      <p>Depuis la page de partage en direct, tu génères un code. Les personnes qui ont ce code suivent le score en temps réel sur leur propre téléphone.</p>
+      <p>Ouvre la page Live depuis l'accueil : tous les matchs en cours y sont affichés en temps réel, classés par tournoi. Pour partager ton propre match, connecte-toi puis touche le bouton Live dans la page de stats.</p>
     </details>
 
     <p class="seo-foot">BeachStats – statistiques de beach tennis pour les joueurs, les couples et les coachs.</p>
@@ -790,6 +803,28 @@ document.addEventListener('DOMContentLoaded', function() {
   if (isSafari) {
     setTimeout(function() { showInstallBanner('ios'); }, 1200);
   }
+})();
+</script>
+<script>
+// Nombre de matchs en direct : grise le bouton Live s'il n'y en a aucun.
+(function () {
+  var btn = document.getElementById('liveBtn'), cnt = document.getElementById('liveCount');
+  if (!btn) return;
+  function refresh() {
+    if (document.hidden) return;
+    fetch('/api/live/count', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      var n = (d && typeof d.live === 'number') ? d.live : null;
+      if (n === null) return;
+      btn.classList.remove('unk');
+      btn.classList.toggle('off', n === 0);
+      btn.classList.toggle('has-live', n > 0);
+      btn.setAttribute('aria-disabled', n === 0 ? 'true' : 'false');
+      cnt.textContent = n > 0 ? String(n) : '';
+    }).catch(function () { /* hors ligne : le bouton reste neutre */ });
+  }
+  refresh();
+  setInterval(refresh, 30000);
+  document.addEventListener('visibilitychange', refresh);
 })();
 </script>
 </body>
