@@ -240,8 +240,12 @@ input:checked+.slider:before{transform:translateX(26px)}
 .seo details p{margin-top:.5rem}
 .seo-foot{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);text-align:center;font-size:12px;opacity:.6}
 .clear-names{display:block;margin:2px auto 12px;background:none;border:0;color:var(--muted,#8ba3c7);font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.hero-actions .tournament-btn{grid-column:1/-1;width:100%;height:42px;justify-content:center;font-size:13px;border-color:var(--gold);color:var(--gold)}
-.hero-actions .tournament-btn:hover{background:var(--hover)}
+.hero-row2{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hero-actions .tournament-btn,.hero-actions .live-btn{width:100%;height:42px;justify-content:center;font-size:13px;border-color:var(--gold);color:var(--gold)}
+.hero-actions .tournament-btn:hover,.hero-actions .live-btn:hover{background:var(--hover)}
+.hero-actions .live-btn{border-color:var(--red);color:var(--red)}
+.hero-actions .live-btn::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--red);animation:live-dot 1.4s ease-in-out infinite}
+@keyframes live-dot{0%,100%{opacity:1}50%{opacity:.25}}
 .match-name-field{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:0 0 .75rem;transition:border-color .2s}
 .match-name-field:focus-within{border-color:var(--gold)}
 .match-name-field i{font-size:17px;color:var(--gold);flex-shrink:0}
@@ -306,7 +310,10 @@ if ('serviceWorker' in navigator) {
     </div>
     <button type="button" class="history-btn" onclick="goToHistorique()"><i class="ti ti-history"></i><span data-i18n="history_btn">Historique</span></button>
     <a class="history-btn" href="/compte" id="accountBtn"><i class="ti ti-user"></i><span data-i18n="account_btn">Compte</span></a>
-    <a class="history-btn tournament-btn" href="/tournoi" id="tournamentBtn"><i class="ti ti-tournament"></i><span data-i18n="tournament_btn">Tournoi</span></a>
+    <div class="hero-row2">
+      <a class="history-btn tournament-btn" href="/tournoi" id="tournamentBtn"><i class="ti ti-tournament"></i><span data-i18n="tournament_btn">Tournoi</span></a>
+      <a class="history-btn live-btn" href="/live" id="liveBtn"><span data-i18n="live_btn">Live</span></a>
+    </div>
   </div>
   <div class="bt-card">
     <p class="bt-title"><i class="ti ti-users"></i><span data-i18n="title_teams">Equipes &amp;</span> <span class="hl" data-i18n="title_players">Joueurs</span></p>
@@ -549,6 +556,7 @@ const I18N = {
     history_btn: "Historique",
     account_btn: "Compte",
     tournament_btn: "Tournoi",
+    live_btn: "Live",
     settings_theme: "Thème", settings_lang: "Langue",
     theme_dark: "Sombre", theme_light: "Clair", theme_lagoon: "Lagon", theme_eclat: "Éclat", theme_glacier: "Glacier",
     badge_pro: "🔒 PRO",
@@ -585,6 +593,7 @@ const I18N = {
     history_btn: "History",
     account_btn: "Account",
     tournament_btn: "Tournament",
+    live_btn: "Live",
     settings_theme: "Theme", settings_lang: "Language",
     theme_dark: "Dark", theme_light: "Light", theme_lagoon: "Lagoon", theme_eclat: "Radiance", theme_glacier: "Glacier",
     badge_pro: "🔒 PRO",
@@ -621,6 +630,7 @@ const I18N = {
     history_btn: "Histórico",
     account_btn: "Conta",
     tournament_btn: "Torneio",
+    live_btn: "Ao vivo",
     settings_theme: "Tema", settings_lang: "Idioma",
     theme_dark: "Escuro", theme_light: "Claro", theme_lagoon: "Lagoa", theme_eclat: "Brilho", theme_glacier: "Glaciar",
     badge_pro: "🔒 PRO",

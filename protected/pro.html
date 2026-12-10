@@ -286,6 +286,11 @@ body{
 .btn-faute.b{background:rgba(239,68,68,.08);border-color:var(--red);color:var(--red)}
 .btn-faute.b:hover{background:rgba(239,68,68,.2);transform:scale(1.02)}
 
+.foot-wrap{width:100%;max-width:580px;margin-bottom:10px}
+.btn-foot{width:100%;padding:.65rem;border-radius:10px;border:1px dashed var(--red);background:rgba(239,68,68,.06);color:var(--red);
+  font-family:Barlow Condensed,sans-serif;font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .15s}
+.btn-foot:hover{background:rgba(239,68,68,.18)}
+.btn-foot:active{transform:scale(.98)}
 .actions{width:100%;max-width:580px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1rem}
 .btn-action{
   padding:.75rem;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);
@@ -807,12 +812,12 @@ if ('serviceWorker' in navigator) {
   <div class="live-modal" onclick="event.stopPropagation()">
     <div class="live-modal-title" data-i18n="live_modal_title">📡 Partage en direct</div>
     <div class="live-modal-body" id="liveModalBody">
-      <p data-i18n="live_modal_desc">Toute personne avec ce lien peut suivre le score et les stats en direct, sans pouvoir rien modifier.</p>
+      <p data-i18n="live_modal_desc">Ton match apparaît dans la page Live, visible par tout le monde en direct, sans que personne puisse rien modifier. Le lien ci-dessous ouvre cette page.</p>
       <div class="live-link-row">
         <input type="text" id="liveLinkInput" readonly>
         <button onclick="copyLiveLink()" id="liveCopyBtn" data-i18n="live_copy_btn">Copier</button>
       </div>
-      <p class="live-modal-note" data-i18n="live_modal_note">Le lien reste actif tant que tu marques des points (ou pendant 6h max).</p>
+      <p class="live-modal-note" data-i18n="live_modal_note">Il reste affiché tant que tu marques des points, puis 2 h après la fin du match.</p>
     </div>
     <div class="live-modal-actions">
       <button class="live-stop-btn" onclick="stopLiveShare()" data-i18n="live_stop_btn">Arrêter le partage</button>
@@ -947,6 +952,8 @@ if ('serviceWorker' in navigator) {
   </div>
 </div>
 
+<div class="foot-wrap"><button class="btn-foot" id="footFaultBtn" onclick="footFault()" data-i18n="btn_foot_fault">🦶 Faute de pied</button></div>
+
 <div class="actions">
   <button class="btn-action undo" onclick="undo()" data-i18n="btn_undo">↩ Annuler</button>
   <button class="btn-action pdf" onclick="exportPDF()" data-i18n="btn_export_pdf">⬇ PDF</button>
@@ -1061,9 +1068,9 @@ const I18N = {
     zone_orientation_title: "Comment orienter les zones ?",
     zone_orientation_hint: "Détermine le sens de lecture de la cartographie par zone (mode Pro).",
     live_modal_title: "📡 Partage en direct",
-    live_modal_desc: "Toute personne avec ce lien peut suivre le score et les stats en direct, sans pouvoir rien modifier.",
+    live_modal_desc: "Ton match apparaît dans la page Live, visible par tout le monde en direct, sans que personne puisse rien modifier. Le lien ci-dessous ouvre cette page.",
     live_copy_btn: "Copier", live_copied: "Copié !",
-    live_modal_note: "Le lien reste actif tant que tu marques des points (ou pendant 6h max).",
+    live_modal_note: "Il reste affiché tant que tu marques des points, puis 2 h après la fin du match.",
     live_stop_btn: "Arrêter le partage", live_close_btn: "Fermer",
     header_team: "Équipe", header_points: "Points",
     btn_undo: "↩ Annuler", btn_export_pdf: "⬇ PDF", btn_reset: "⟳ Reset", btn_cancel: "Annuler",
@@ -1073,7 +1080,8 @@ const I18N = {
     zone_depth_note: "Bras roulé : le terrain est découpé en 3 bandes de profondeur — <b>Amorti</b> (proche filet), <b>Tendu</b> (milieu), <b>Lob</b> (fond) — chacune divisée en 5 zones de largeur.",
     zone_legend_win: "Zone à dominante gagnante", zone_legend_fault: "Zone à dominante fautes", zone_legend_tie: "Égalité gagnants / fautes",
     point_winner: "Point gagnant", point_winner_sub: "Coup gagnant",
-    point_fault: "Faute directe", point_fault_sub_a: "Point à B", point_fault_sub_b: "Point à A",
+    point_fault: "Faute directe",
+    shot_pied: "Faute de pied", btn_foot_fault: "🦶 Faute de pied", point_fault_sub_a: "Point à B", point_fault_sub_b: "Point à A",
     log_title: "Journal du match",
     match_winner: "Vainqueur du match", ws_winners_a: "Winners A", ws_winners_b: "Winners B",
     ws_faults_a: "Fautes A", ws_faults_b: "Fautes B",
@@ -1135,9 +1143,9 @@ const I18N = {
     zone_orientation_title: "How should zones be oriented?",
     zone_orientation_hint: "Sets the reading direction of the zone map (Pro mode).",
     live_modal_title: "📡 Live sharing",
-    live_modal_desc: "Anyone with this link can follow the score and stats live, without being able to change anything.",
+    live_modal_desc: "Your match appears on the Live page, visible to everyone in real time, and nobody can change anything. The link below opens that page.",
     live_copy_btn: "Copy", live_copied: "Copied!",
-    live_modal_note: "The link stays active as long as you're scoring points (or for 6h max).",
+    live_modal_note: "It stays listed while you score points, then for 2 h after the match ends.",
     live_stop_btn: "Stop sharing", live_close_btn: "Close",
     header_team: "Team", header_points: "Points",
     btn_undo: "↩ Undo", btn_export_pdf: "⬇ PDF", btn_reset: "⟳ Reset", btn_cancel: "Cancel",
@@ -1147,7 +1155,8 @@ const I18N = {
     zone_depth_note: "Groundstroke: the court is split into 3 depth bands — <b>Drop shot</b> (near net), <b>Deep</b> (mid-court), <b>Lob</b> (back) — each split into 5 width zones.",
     zone_legend_win: "Winner-dominant zone", zone_legend_fault: "Error-dominant zone", zone_legend_tie: "Even winners / errors",
     point_winner: "Winner", point_winner_sub: "Winning shot",
-    point_fault: "Unforced error", point_fault_sub_a: "Point to B", point_fault_sub_b: "Point to A",
+    point_fault: "Unforced error",
+    shot_pied: "Foot fault", btn_foot_fault: "🦶 Foot fault", point_fault_sub_a: "Point to B", point_fault_sub_b: "Point to A",
     log_title: "Match log",
     match_winner: "Match winner", ws_winners_a: "Winners A", ws_winners_b: "Winners B",
     ws_faults_a: "Errors A", ws_faults_b: "Errors B",
@@ -1209,9 +1218,9 @@ const I18N = {
     zone_orientation_title: "Como orientar as zonas?",
     zone_orientation_hint: "Define o sentido de leitura do mapa de zonas (modo Pro).",
     live_modal_title: "📡 Compartilhamento ao vivo",
-    live_modal_desc: "Qualquer pessoa com este link pode acompanhar o placar e as estatísticas ao vivo, sem poder alterar nada.",
+    live_modal_desc: "Sua partida aparece na página Ao vivo, visível para todos em tempo real, sem que ninguém possa alterar nada. O link abaixo abre essa página.",
     live_copy_btn: "Copiar", live_copied: "Copiado!",
-    live_modal_note: "O link fica ativo enquanto você marcar pontos (ou por até 6h).",
+    live_modal_note: "Ela fica listada enquanto você marcar pontos e por 2 h depois do fim da partida.",
     live_stop_btn: "Parar compartilhamento", live_close_btn: "Fechar",
     header_team: "Equipe", header_points: "Pontos",
     btn_undo: "↩ Desfazer", btn_export_pdf: "⬇ PDF", btn_reset: "⟳ Reiniciar", btn_cancel: "Cancelar",
@@ -1221,7 +1230,8 @@ const I18N = {
     zone_depth_note: "Fundo de quadra: a quadra é dividida em 3 faixas de profundidade — <b>Amortecida</b> (perto da rede), <b>Funda</b> (meio), <b>Lob</b> (fundo) — cada uma dividida em 5 zonas de largura.",
     zone_legend_win: "Zona com predominância de winners", zone_legend_fault: "Zona com predominância de erros", zone_legend_tie: "Empate winners / erros",
     point_winner: "Winner", point_winner_sub: "Golpe vencedor",
-    point_fault: "Erro não forçado", point_fault_sub_a: "Ponto para B", point_fault_sub_b: "Ponto para A",
+    point_fault: "Erro não forçado",
+    shot_pied: "Falta de pé", btn_foot_fault: "🦶 Falta de pé", point_fault_sub_a: "Ponto para B", point_fault_sub_b: "Ponto para A",
     log_title: "Histórico da partida",
     match_winner: "Vencedor da partida", ws_winners_a: "Winners A", ws_winners_b: "Winners B",
     ws_faults_a: "Erros A", ws_faults_b: "Erros B",
@@ -1335,6 +1345,7 @@ const SHOT_BASE_LBL = {service:'Service', splus1:'Service +1', smash:'Smash', ro
 // Copie figée en français : utilisée uniquement dans le PDF exporté (jamais
 // traduit, voir ailleurs dans le projet), pendant que SHOT_BASE_LBL lui-même
 // devient traduisible pour l'interface en direct.
+Object.defineProperty(SHOT_BASE_LBL, 'pied', { get: () => t('shot_pied'), enumerable: false });
 const SHOT_BASE_LBL_PDF = Object.assign({}, SHOT_BASE_LBL);
 const ZONES = ['1', '2', '3', '4', '5'];
 
@@ -1495,6 +1506,8 @@ BASE_SHOTS.forEach(s => {
     });
   });
 });
+ALL_SHOT_KEYS.push('pied');
+Object.defineProperty(SHOT_LBL, 'pied', { get: () => t('shot_pied'), enumerable: true });
 
 // ── STATS MODE (lu depuis l'URL passée par index.html) ──────────────────────
 const _p = new URLSearchParams(window.location.search);
@@ -1939,9 +1952,19 @@ function askTeamSideSetup(team) {
   modal.classList.add('show');
 }
 
+// Mode adaptatif : plus de questions au lancement. Par défaut le joueur 1 (et le
+// joueur 3 en face) est à droite, le joueur 2 (et le 4) à gauche ; ça se change
+// à tout moment avec le bouton de côté de chaque joueur.
 function startAdaptiveZoneSetup() {
   zoneOrientation = 'adaptive';
-  askTeamSideSetup('A');
+  playerSide.j1 = 'R'; playerSide.j2 = 'L';
+  playerSide.j3 = 'R'; playerSide.j4 = 'L';
+  logEvent('', t('log_starts_right', {name: players.j1, other: players.j2, team: 'A'}));
+  logEvent('', t('log_starts_right', {name: players.j3, other: players.j4, team: 'B'}));
+  document.getElementById('zoneOrientationModal').classList.remove('show');
+  renderPlayerSideToggles();
+  saveProgress();
+  if (!firstServingTeam) askInitialServer();
 }
 
 // Bascule le côté d'un joueur à tout moment pendant le match (son partenaire
@@ -2202,7 +2225,7 @@ function updateDisplay() {
 function logPoint(winnerTeam, type, shot, playerNum, scoreLabel) {
   const isA = winnerTeam === nameA;
   const time = new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-  const label = (type === 'winner' ? '🎯 ' : '💥 ') + SHOT_LBL[shot];
+  const label = (type === 'winner' ? '🎯 ' : (shot === 'pied' ? '🦶 ' : '💥 ')) + SHOT_LBL[shot];
   const dotClass = type === 'winner' ? (isA ? 'dot-a' : 'dot-b') : (isA ? 'dot-b' : 'dot-a');
   const playerNames = { 1: players.j1, 2: players.j2, 3: players.j3, 4: players.j4 };
   const displayTeam = playerNum
@@ -2248,8 +2271,8 @@ function applyProgress(snap) {
   p1=snap.p1; p2=snap.p2; g1=snap.g1; g2=snap.g2; s1=snap.s1; s2=snap.s2;
   setHistory = snap.setHistory || [];
   inTiebreak = snap.inTiebreak; inSuperTiebreak = snap.inSuperTiebreak; matchOver = snap.matchOver;
-  stats = snap.stats || stats;
-  setSnapshots = snap.setSnapshots || [];
+  stats = Object.assign(emptyStats(), snap.stats || {});
+  setSnapshots = (snap.setSnapshots || []).map(sn => Object.assign(emptyStats(), sn));
   history = snap.history || [];
   matchLog = snap.matchLog || [];
   timerSeconds = snap.timerSeconds || 0;
@@ -2511,6 +2534,22 @@ function closeShotModal() {
   document.getElementById('shotModal').classList.remove('show');
 }
 
+// ── FAUTE DE PIED ────────────────────────────────────────────────────────
+// Faute de pied du serveur : comptée comme une faute directe de l'équipe qui
+// sert (le point va à l'adversaire), sans passer par le choix du coup.
+function footFault() {
+  if (matchOver) return;
+  ensureTimerRunning();
+  const pending = serverQuestionNeeded();
+  if (pending === 'initial') { askInitialServer(); return; }
+  if (pending === 'second') { askSecondTeamServer(); return; }
+  const srv = computeCurrentServer();
+  if (!srv) return;
+  pendingShot = 'pied';
+  pendingPlayerNum = (statsMode === 'joueur' && srv.key) ? parseInt(srv.key.slice(1), 10) : null;
+  scorePoint(srv.team === 'A' ? 2 : 1, 'faute');
+}
+
 function confirmShot(shotKey) {
   // Mode fixe "gauche" : la zone saisie est inversée pour que la zone 1
   // représente toujours "le long de la ligne" du joueur. En mode adaptatif, la
@@ -2569,16 +2608,22 @@ function renderStats() {
   // Agrégation par catégorie générale (Service, Rush, Défense...), sans le
   // détail des zones ni des variantes — même niveau que le PDF "Détail par
   // joueur", pour rester lisible même avec beaucoup de coups enregistrés.
-  const baseShotTotals = (prefixA, prefixB) => BASE_SHOTS.map(shotKey => {
-    let a = 0, b = 0;
-    ALL_SHOT_KEYS.forEach(sh => {
-      if (sh.indexOf(shotKey + '_') === 0) {
-        a += ds[prefixA + sh] || 0;
-        b += ds[prefixB + sh] || 0;
-      }
-    });
-    return { shotKey, a, b };
-  }).filter(t => t.a > 0 || t.b > 0);
+  const baseShotTotals = (prefixA, prefixB) => {
+    const rows = BASE_SHOTS.map(shotKey => {
+      let a = 0, b = 0;
+      ALL_SHOT_KEYS.forEach(sh => {
+        if (sh.indexOf(shotKey + '_') === 0) {
+          a += ds[prefixA + sh] || 0;
+          b += ds[prefixB + sh] || 0;
+        }
+      });
+      return { shotKey, a, b };
+    }).filter(t => t.a > 0 || t.b > 0);
+    // la faute de pied n'a pas de zone : elle s'ajoute à part
+    const pa = ds[prefixA + 'pied'] || 0, pb = ds[prefixB + 'pied'] || 0;
+    if (pa || pb) rows.push({ shotKey: 'pied', a: pa, b: pb });
+    return rows;
+  };
 
   const winnerRows = baseShotTotals('wA_', 'wB_');
   if (winnerRows.length) {
@@ -2620,6 +2665,8 @@ function renderStatsParJoueur() {
       ALL_SHOT_KEYS.forEach(sh => { if (sh.indexOf(shotKey + '_') === 0) v += ds[key + sh] || 0; });
       return { shotKey, v };
     }).filter(r => r.v > 0);
+    const pv = ds[key + 'pied'] || 0;
+    if (pv > 0) rows.push({ shotKey: 'pied', v: pv });
     if (!rows.length) return '';
 
     let html = `<div style="margin-top:.6rem">
@@ -2627,6 +2674,7 @@ function renderStatsParJoueur() {
     rows.forEach(r => {
       const maxV = Math.max(1, ...[1,2,3,4].map(n => {
         let s = 0;
+        if (r.shotKey === 'pied') return ds[tp+n+'_pied'] || 0;
         ALL_SHOT_KEYS.forEach(sh => { if (sh.indexOf(r.shotKey + '_') === 0) s += ds[tp+n+'_'+sh] || 0; });
         return s;
       }));

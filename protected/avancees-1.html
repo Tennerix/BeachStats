@@ -1,0 +1,2629 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>(function(){var t=localStorage.getItem('beachstats_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#090f1a">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BeachStats">
+<title>Beach Tennis – Stats Avancées</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,900;1,700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#080f1e;
+  --surface:#0d1829;
+  --card:#111e35;
+  --border:#1e3560;
+  --hover:#162040;
+  --gold:#f5c518;
+  --blue:#3b82f6;
+  --orange:#f97316;
+  --green:#22c55e;
+  --red:#ef4444;
+  --purple:#a855f7;
+  --text:#e2eaf8;
+  --muted:#4a6494;
+}
+[data-theme="light"]{
+  --bg:#eef1f6; --surface:#e7ecf3; --card:#f7f9fc; --hover:#dde4ee; --border:#aebad2;
+  --gold:#b3860f; --blue:#3b66c4; --orange:#c9601e; --green:#1f8a4c; --purple:#7c4bc4;
+  --red:#c23a3a; --text:#2c3646; --muted:#748094;
+}
+[data-theme="neon"]{
+  --bg:#050214; --surface:#0d0620; --card:#140a2e; --hover:#1c0f3d; --border:#3d1a6b;
+  --gold:#ffe600; --blue:#00e5ff; --orange:#ff2e97; --green:#39ff14; --purple:#c644ff;
+  --red:#ff2e5f; --text:#f2ecff; --muted:#8c6bc9;
+}
+[data-theme="sunset"]{
+  --bg:linear-gradient(180deg,#200a12 0%,#4a1f16 22%,#b8531f 48%,#f0c542 62%,#6b2a52 84%,#241130 100%);
+  --surface:linear-gradient(135deg,#3c1a14 0%,#6b3420 100%);
+  --card:linear-gradient(150deg,#481f18 0%,#7a3f22 100%);
+  --hover:linear-gradient(135deg,#5c2a1c 0%,#8a4a26 100%);
+  --border:#a35a35;
+  --gold:#ffcb3d; --blue:#5ec8f5; --orange:#ff7f3f; --green:#3fd9ae; --purple:#e488a8;
+  --red:#ef4a4a; --text:#fff8ec; --muted:#e0b89f;
+}
+[data-theme="lagoon"]{
+  --bg:linear-gradient(180deg,#02141a 0%,#053b3f 22%,#0a6e6e 48%,#17d6d0 62%,#0a4a5c 84%,#02121e 100%);
+  --surface:linear-gradient(135deg,#04262b 0%,#0a4a4a 100%);
+  --card:linear-gradient(150deg,#063339 0%,#0d5555 100%);
+  --hover:linear-gradient(135deg,#0a4045 0%,#116868 100%);
+  --border:#1ec9c9;
+  --gold:#ffd166; --blue:#22d3ee; --orange:#ff8c42; --green:#2dd4a7; --purple:#7c83fd;
+  --red:#ff5c5c; --text:#e0fbfc; --muted:#5fa8ac;
+}
+[data-theme="eclat"]{
+  --bg:linear-gradient(180deg,#ffffff 0%,#fff3d1 18%,#ffe0ee 36%,#e3f3ff 54%,#dffbe8 72%,#fff9f0 88%,#ffffff 100%);
+  --surface:linear-gradient(135deg,#fffaf0 0%,#ffeaf3 100%);
+  --card:linear-gradient(150deg,#ffffff 0%,#fff3fa 100%);
+  --hover:linear-gradient(135deg,#ffeedd 0%,#ffdcee 100%);
+  --border:#ffb4d1;
+  --gold:#ffb100; --blue:#0080ff; --orange:#ff5400; --green:#00c853; --purple:#a600ff;
+  --red:#ff1744; --text:#14171f; --muted:#66707f;
+}
+[data-theme="glacier"]{
+  --bg:linear-gradient(180deg,#020a12 0%,#062038 22%,#0f3f5c 48%,#63d8ff 62%,#123048 84%,#02101c 100%);
+  --surface:linear-gradient(135deg,#04182a 0%,#0a3550 100%);
+  --card:linear-gradient(150deg,#082238 0%,#0e3d5c 100%);
+  --hover:linear-gradient(135deg,#0c2d46 0%,#155070 100%);
+  --border:#3fa0cf;
+  --gold:#d6faff; --blue:#7fd8ff; --orange:#ffb4a8; --green:#9dfcd8; --purple:#b8c6ff;
+  --red:#ff8fa3; --text:#eaf9ff; --muted:#6f93ab;
+}
+/* ── SÉLECTEUR DE THÈME ── */
+body{transition:background-color .25s ease,color .25s ease}
+.theme-switch-wrap{position:relative}
+.theme-menu{position:absolute;top:calc(100% + 8px);left:0;background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:8px;display:none;flex-direction:column;gap:2px;z-index:30;min-width:170px;
+  box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.theme-menu.open{display:flex}
+.theme-swatch{display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--text);
+  font-family:Barlow,sans-serif;font-size:13px;padding:7px 8px;border-radius:6px;cursor:pointer;text-align:left;width:100%}
+.theme-swatch:hover{background:var(--surface)}
+.theme-swatch.active{outline:1px solid var(--gold)}
+.theme-swatch.locked{opacity:.55}
+.theme-swatch .lock-badge{margin-left:auto;font-size:9px;font-weight:900;letter-spacing:.5px;color:var(--gold);display:none;align-items:center;gap:2px;flex-shrink:0}
+.theme-swatch.locked .lock-badge{display:flex}
+.prefs-menu-label{font-family:Barlow Condensed,sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;color:var(--muted);padding:4px 8px 2px}
+.gear-menu-item{justify-content:space-between}
+.menu-chevron{margin-left:auto;color:var(--muted);font-size:15px;font-weight:700}
+.prefs-back-btn{display:flex;align-items:center;gap:4px;background:none;border:none;color:var(--muted);
+  font-family:Barlow Condensed,sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  padding:6px 8px;border-radius:6px;cursor:pointer;text-align:left;width:100%;margin-bottom:4px}
+.prefs-back-btn:hover{background:var(--surface);color:var(--gold)}
+.sw{width:14px;height:14px;border-radius:50%;flex-shrink:0;border:1px solid rgba(255,255,255,.25)}
+.sw-dark{background:linear-gradient(135deg,#080f1e,#3b82f6)}
+.sw-light{background:linear-gradient(135deg,#f7f9fc,#3b66c4)}
+.sw-neon{background:linear-gradient(135deg,#050214,#ff2e97)}
+.sw-sunset{background:linear-gradient(135deg,#2a130f,#ff6b1a)}
+.sw-lagoon{background:linear-gradient(135deg,#02141a,#17d6d0)}
+.sw-eclat{background:linear-gradient(135deg,#ffe0ee,#ff5400 55%,#0080ff)}
+.sw-glacier{background:linear-gradient(135deg,#020a12,#63d8ff)}
+
+body{
+  font-family:Barlow,sans-serif;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:0 1rem 4rem;
+}
+
+/* ── HEADER ── */
+.header{
+  width:100%;max-width:580px;
+  display:flex;flex-direction:column;gap:.6rem;
+  padding:1.2rem 0 1rem;
+  border-bottom:1px solid var(--border);
+  margin-bottom:1.2rem;}
+.header-top-row{display:flex;align-items:center;justify-content:space-between;width:100%}
+.header-gear-btn{background:none;border:1px solid var(--border);color:var(--muted);
+  width:34px;height:34px;border-radius:50%;cursor:pointer;transition:all .18s;
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.header-gear-btn:hover{border-color:var(--gold);color:var(--gold);transform:rotate(25deg)}
+.theme-menu-right{left:auto;right:0}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+@media(max-width:480px){
+  .header-logo{font-size:18px}
+  .header-back{font-size:11px;padding:5px 9px}
+}
+.header-logo{font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+.header-logo span{color:var(--text);opacity:.5}
+.header-back{background:none;border:1px solid var(--border);color:var(--muted);font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:6px 14px;border-radius:8px;cursor:pointer;transition:all .18s}
+.header-back:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ── STATUS BAR ── */
+.status-bar{
+  width:100%;max-width:580px;
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:.75rem 1.4rem;display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-bottom:1rem;
+}
+.status-pill{font-family:Barlow Condensed,sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--bg);background:var(--gold);padding:4px 14px;border-radius:20px}
+[data-theme="glacier"] .status-pill{color:#0a2e52}
+[data-theme="sunset"] .status-pill{color:#3a140a}
+[data-theme="lagoon"] .status-pill{color:#04302c}
+[data-theme="eclat"] .status-pill{color:#14171f}
+.status-label{font-family:Barlow Condensed,sans-serif;font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+
+/* ── SCOREBOARD ── */
+.scoreboard{
+  width:100%;max-width:580px;
+  background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;
+  box-shadow:0 8px 48px rgba(0,0,0,.5);margin-bottom:1rem;
+}
+.score-header{
+  display:grid;grid-template-columns:1fr 44px 44px 44px 80px;
+  padding:.6rem 1.4rem;background:var(--surface);border-bottom:1px solid var(--border);
+}
+.score-header span{font-family:Barlow Condensed,sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-align:center}
+.score-header span:first-child{text-align:left}
+.team-row{
+  display:grid;grid-template-columns:1fr 44px 44px 44px 80px;align-items:center;
+  padding:1rem 1.4rem;border-bottom:1px solid var(--border);transition:background .15s;
+}
+.team-row:last-child{border-bottom:none}
+.team-info{display:flex;flex-direction:column;gap:3px}
+.team-name{font-family:Barlow Condensed,sans-serif;font-size:16px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.team-name-input{
+  font-family:Barlow Condensed,sans-serif;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+  background:none;border:none;border-bottom:1px dashed transparent;color:var(--muted);width:100%;padding:0 0 1px;
+  outline:none;transition:border-color .15s;
+}
+.team-name-input::placeholder{color:inherit;opacity:1}
+.team-name-input:hover,.team-name-input:focus{border-bottom-color:var(--muted)}
+.team-players{font-size:15px;color:var(--text);font-weight:900;font-family:Barlow Condensed,sans-serif;
+  letter-spacing:.3px;display:flex;flex-direction:column;line-height:1.25}
+.team-players .serving-ball{display:inline-block;margin-left:3px;font-size:13px}
+.team-row.team-a .team-players{color:var(--blue)}
+.team-row.team-b .team-players{color:var(--orange)}
+.cell{text-align:center;font-family:Barlow Condensed,sans-serif;font-size:20px;font-weight:900}
+.cell.sets-cell span{display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;font-size:14px;font-weight:900}
+.cell.sets-cell span.won{background:var(--gold);color:var(--bg)}
+[data-theme="glacier"] .cell.sets-cell span.won{color:#0a2e52}
+[data-theme="sunset"] .cell.sets-cell span.won{color:#3a140a}
+[data-theme="lagoon"] .cell.sets-cell span.won{color:#04302c}
+[data-theme="eclat"] .cell.sets-cell span.won{color:#14171f}
+.cell.set-score{
+  font-family:Barlow Condensed,sans-serif;font-size:18px;font-weight:900;
+  text-align:center;color:var(--muted);
+}
+.cell.set-score.active{color:var(--text)}
+.cell.set-score.won{color:var(--gold)}
+.cell.point-cell{font-size:36px;color:var(--gold);font-style:italic}
+
+/* ── STATS CARD ── */
+.stats-card{
+  width:100%;max-width:580px;
+  background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:1.2rem 1.4rem;margin-bottom:1rem;
+}
+.stats-title{
+  font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;color:var(--muted);
+  margin-bottom:1rem;display:flex;align-items:center;gap:8px;
+}
+.stats-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.stats-view-switch{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.sv-chip{background:var(--surface);border:1px solid var(--border);color:var(--muted);
+  font-family:Barlow Condensed,sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;padding:.4rem .75rem;border-radius:20px;cursor:pointer;transition:all .15s}
+.sv-chip:hover{color:var(--text);border-color:var(--muted)}
+.sv-chip.active{background:var(--gold);border-color:var(--gold);color:#0a0f1a}
+
+.stat-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:.7rem}
+.stat-row:last-child{margin-bottom:0}
+.stat-val{
+  font-family:Barlow Condensed,sans-serif;font-size:24px;font-weight:900;
+}
+.stat-val.a{color:var(--blue);text-align:right}
+.stat-val.b{color:var(--orange);text-align:left}
+.stat-name{
+  font-family:Barlow Condensed,sans-serif;font-size:10px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-align:center;
+  white-space:nowrap;
+}
+.stat-bar-wrap{grid-column:1/-1;display:flex;height:4px;border-radius:4px;overflow:hidden;background:var(--surface)}
+.stat-bar-a{background:var(--blue);transition:width .4s}
+.stat-bar-b{background:var(--orange);transition:width .4s}
+
+/* ── ACTIONS ── */
+.team-controls{width:100%;max-width:580px;margin-bottom:.8rem}
+.team-ctrl-label{
+  font-family:Barlow Condensed,sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:6px;padding-left:4px;
+}
+.team-ctrl-label.a{color:var(--blue)}
+.team-ctrl-label.b{color:var(--orange)}
+.ctrl-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-winner,.btn-faute{
+  padding:.9rem .8rem;border-radius:14px;border:2px solid;cursor:pointer;
+  transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1;
+  font-family:Barlow Condensed,sans-serif;
+}
+.btn-winner:active,.btn-faute:active{transform:scale(.96)}
+.btn-icon{font-size:22px}
+.btn-main{font-size:16px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.btn-sub{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;opacity:.6}
+.btn-winner.a{background:rgba(34,197,94,.1);border-color:var(--green);color:var(--green)}
+.btn-winner.a:hover{background:rgba(34,197,94,.22);transform:scale(1.02)}
+.btn-winner.b{background:rgba(34,197,94,.1);border-color:var(--green);color:var(--green)}
+.btn-winner.b:hover{background:rgba(34,197,94,.22);transform:scale(1.02)}
+.btn-faute.a{background:rgba(239,68,68,.08);border-color:var(--red);color:var(--red)}
+.btn-faute.a:hover{background:rgba(239,68,68,.2);transform:scale(1.02)}
+.btn-faute.b{background:rgba(239,68,68,.08);border-color:var(--red);color:var(--red)}
+.btn-faute.b:hover{background:rgba(239,68,68,.2);transform:scale(1.02)}
+
+.actions{width:100%;max-width:580px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1rem}
+.btn-action{
+  padding:.75rem;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);
+  font-family:Barlow Condensed,sans-serif;font-size:13px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-action:hover{background:var(--hover);border-color:var(--muted)}
+.btn-action.undo{border-color:#f59e0b;color:#f59e0b}
+.btn-action.undo:hover{background:rgba(245,158,11,.12)}
+.btn-action.reset{border-color:var(--red);color:var(--red)}
+.btn-action.reset:hover{background:rgba(239,68,68,.12)}
+.btn-action.pdf{border-color:var(--green);color:var(--green)}
+.btn-action.pdf:hover{background:rgba(34,197,94,.12)}
+
+/* ── LOG ── */
+.log-wrap{width:100%;max-width:580px}
+.log-title{font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;padding-left:4px}
+.log-list{display:flex;flex-direction:column;gap:5px;max-height:200px;overflow-y:auto}
+.log-entry{
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:.45rem 1rem;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;
+}
+.log-entry .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.log-entry.dot-a .dot{background:var(--blue)}
+.log-entry.dot-b .dot{background:var(--orange)}
+.log-entry.dot-w .dot{background:var(--green)}
+.log-entry.dot-f .dot{background:var(--red)}
+.log-entry.event .dot{background:var(--gold)}
+.log-tag{
+  margin-left:auto;font-family:Barlow Condensed,sans-serif;font-size:10px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:10px;
+}
+.log-tag.winner{background:rgba(34,197,94,.15);color:var(--green)}
+.log-tag.faute{background:rgba(239,68,68,.15);color:var(--red)}
+
+/* ── WINNER OVERLAY ── */
+.winner-overlay{
+  display:none;position:fixed;inset:0;background:rgba(8,15,30,.92);z-index:100;
+  align-items:center;justify-content:center;flex-direction:column;gap:1.5rem;padding:2rem;
+}
+.winner-overlay.show{display:flex}
+.winner-box{
+  background:var(--card);border:2px solid var(--gold);border-radius:24px;
+  padding:2.5rem 2rem;text-align:center;max-width:400px;width:100%;
+  box-shadow:0 0 80px rgba(245,197,24,.2);
+}
+.winner-trophy{font-size:60px;margin-bottom:1rem}
+.winner-label{font-family:Barlow Condensed,sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);opacity:.7;margin-bottom:.5rem}
+.winner-name{font-family:Barlow Condensed,sans-serif;font-size:32px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:#fff;margin-bottom:.4rem}
+.winner-score{font-family:Barlow Condensed,sans-serif;font-size:16px;color:var(--muted);letter-spacing:1px;margin-bottom:1.2rem}
+.winner-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.4rem}
+.ws-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.8rem}
+.ws-val{font-family:Barlow Condensed,sans-serif;font-size:28px;font-weight:900}
+.ws-val.a{color:var(--blue)}
+.ws-val.b{color:var(--orange)}
+.ws-lbl{font-family:Barlow Condensed,sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.winner-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.winner-btn{padding:.7rem 1.4rem;border-radius:10px;border:1.5px solid;font-family:Barlow Condensed,sans-serif;font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .15s}
+.winner-btn.primary{border-color:var(--gold);color:var(--gold);background:rgba(245,197,24,.1)}
+.winner-btn.primary:hover{background:rgba(245,197,24,.25)}
+.winner-btn.secondary{border-color:var(--border);color:var(--muted);background:none}
+.winner-btn.secondary:hover{border-color:var(--muted);color:var(--text)}
+
+/* ── TIMER ── */
+.timer-wrap{
+  width:100%;max-width:580px;
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:.9rem 1.4rem;margin-bottom:1rem;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.timer-display{
+  font-family:Barlow Condensed,sans-serif;font-size:38px;font-weight:900;
+  letter-spacing:4px;color:var(--gold);font-variant-numeric:tabular-nums;
+  min-width:110px;
+}
+.timer-display.running{color:#fff}
+.timer-btns{display:flex;gap:8px}
+
+.correction-toggle{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--surface);border:1px dashed var(--border);color:var(--muted);
+  font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;padding:.6rem;border-radius:10px;cursor:pointer;margin-bottom:.8rem;
+  transition:all .15s;
+}
+.correction-toggle:hover{color:var(--text);border-color:var(--muted)}
+.correction-toggle-arrow{font-size:11px;transition:transform .2s}
+.correction-toggle.open .correction-toggle-arrow{transform:rotate(180deg)}
+.correction-panel{display:none;background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:1rem 1.1rem;margin-bottom:1rem}
+.correction-panel.open{display:block}
+.correction-hint{font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:.9rem}
+.correction-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.correction-col{display:flex;flex-direction:column;gap:6px}
+.correction-col-label{font-family:Barlow Condensed,sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;text-align:center;margin-bottom:2px}
+.correction-col-label.a{color:var(--blue)}
+.correction-col-label.b{color:var(--orange)}
+.correction-btn-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.correction-btn{
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;padding:.55rem;border-radius:8px;cursor:pointer;transition:all .15s;
+}
+.correction-btn.a:hover{border-color:var(--blue);color:var(--blue)}
+.correction-btn.b:hover{border-color:var(--orange);color:var(--orange)}
+.correction-btn.minus{opacity:.72}
+.correction-btn.minus:hover{opacity:1;border-color:var(--red);color:var(--red)}
+.correction-super-btn{
+  width:100%;margin-top:12px;background:var(--surface);border:1px dashed var(--gold);color:var(--gold);
+  font-family:Barlow Condensed,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;padding:.65rem;border-radius:8px;cursor:pointer;transition:all .15s;
+}
+.correction-super-btn:hover{background:rgba(245,197,24,.12)}
+
+.server-indicator{
+  display:flex;align-items:center;gap:8px;width:100%;background:var(--card);
+  border:1px solid var(--gold);border-radius:12px;padding:.6rem .9rem;margin-bottom:1rem;
+}
+.server-indicator.team-a{border-color:var(--blue)}
+.server-indicator.team-b{border-color:var(--orange)}
+.server-ball{font-size:16px;flex-shrink:0}
+.server-indicator span{font-size:12.5px;color:var(--muted)}
+.server-indicator .server-name{color:var(--text);font-family:Barlow Condensed,sans-serif;
+  font-weight:900;letter-spacing:.5px}
+.server-change-btn{
+  margin-left:auto;flex-shrink:0;background:var(--surface);border:1px solid var(--border);
+  color:var(--muted);font-family:Barlow Condensed,sans-serif;font-size:10.5px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;padding:.3rem .7rem;border-radius:14px;cursor:pointer;
+}
+.server-change-btn:hover{color:var(--text);border-color:var(--muted)}
+
+.server-modal-backdrop{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:110;
+  align-items:center;justify-content:center;padding:1rem;
+}
+.server-modal-backdrop.show{display:flex}
+.server-modal-box{
+  background:var(--card);border:1px solid var(--gold);border-radius:16px;
+  padding:1.6rem 1.4rem;max-width:380px;width:100%;text-align:center;
+}
+.server-modal-title{
+  font-family:Barlow Condensed,sans-serif;font-size:17px;font-weight:900;letter-spacing:.5px;
+  color:var(--text);margin-bottom:.3rem;
+}
+.server-modal-box::before{content:'🎾';display:block;font-size:30px;margin-bottom:.5rem}
+.server-modal-btns{display:flex;flex-direction:column;gap:14px;margin-top:1.1rem}
+.server-modal-group{display:flex;flex-direction:column;gap:6px}
+.server-modal-group-label{font-family:Barlow Condensed,sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;text-align:left}
+.server-modal-group-label.team-a{color:var(--blue)}
+.server-modal-group-label.team-b{color:var(--orange)}
+.server-modal-group-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.server-modal-btn{
+  background:var(--surface);border:1.5px solid var(--border);color:var(--text);
+  font-family:Barlow Condensed,sans-serif;font-size:14px;font-weight:700;letter-spacing:.5px;
+  padding:.7rem .4rem;border-radius:10px;cursor:pointer;transition:all .15s;
+}
+.server-modal-btn.team-a:hover{border-color:var(--blue);color:var(--blue)}
+.server-modal-btn.team-b:hover{border-color:var(--orange);color:var(--orange)}
+
+
+.timer-btn{
+  padding:.5rem 1rem;border-radius:8px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);
+  font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .15s;
+}
+.timer-btn:hover{background:var(--hover);border-color:var(--muted)}
+.timer-btn.start{border-color:var(--green);color:var(--green)}
+.timer-btn.start:hover{background:rgba(34,197,94,.12)}
+.timer-btn.pause{border-color:var(--gold);color:var(--gold)}
+.timer-btn.pause:hover{background:rgba(245,197,24,.12)}
+.timer-btn.stop{border-color:var(--red);color:var(--red)}
+.timer-btn.stop:hover{background:rgba(239,68,68,.12)}
+.timer-btn.live{border-color:var(--blue);color:var(--blue)}
+.timer-btn.live:hover{background:rgba(59,130,246,.12)}
+.timer-btn.live.active{background:var(--blue);color:#fff}
+.timer-btn.live.active::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-right:6px;animation:live-pulse 1.4s ease-in-out infinite}
+@keyframes live-pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+.live-modal-backdrop{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;
+  align-items:center;justify-content:center;padding:1rem;
+}
+.live-modal-backdrop.show{display:flex}
+.live-modal{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:1.4rem;max-width:420px;width:100%;
+}
+.live-modal-title{
+  font-family:Barlow Condensed,sans-serif;font-size:16px;font-weight:900;
+  letter-spacing:1px;margin-bottom:.9rem;
+}
+.live-modal-body p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:.8rem}
+.live-link-row{display:flex;gap:8px;margin-bottom:.6rem}
+.live-link-row input{
+  flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:.6rem .7rem;color:var(--text);font-size:13px;
+}
+.live-link-row button{
+  background:var(--gold);border:none;border-radius:8px;padding:.6rem 1rem;
+  font-family:Barlow Condensed,sans-serif;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;font-size:12px;color:#0a0f1a;cursor:pointer;flex-shrink:0;
+}
+.live-modal-note{font-size:11px !important;color:var(--muted)}
+.live-modal-actions{display:flex;gap:8px;margin-top:1rem}
+.live-modal-actions button{
+  flex:1;padding:.6rem;border-radius:8px;font-family:Barlow Condensed,sans-serif;
+  font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;
+}
+.live-stop-btn{background:none;border:1px solid var(--red);color:var(--red)}
+.live-stop-btn:hover{background:rgba(239,68,68,.12)}
+.live-close-btn{background:var(--surface);border:1px solid var(--border);color:var(--text)}
+.live-close-btn:hover{background:var(--hover)}
+
+/* ── SHOT MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(8,15,30,.88);z-index:50;align-items:flex-end;justify-content:center;padding:1rem}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:24px 24px 20px 20px;width:100%;max-width:520px;padding:1.4rem 1.2rem 1.8rem;box-shadow:0 -8px 48px rgba(0,0,0,.6)}
+.modal-context{font-family:Barlow Condensed,sans-serif;font-size:17px;font-weight:900;letter-spacing:1px;text-transform:uppercase;text-align:center;margin-bottom:1rem;color:var(--text)}
+.modal-context span{display:block;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--muted);margin-bottom:4px}
+
+/* Shot Grid Layout */
+.shot-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+.shot-group{display:flex;flex-direction:column;gap:5px;background:rgba(255,255,255,0.03);padding:8px;border-radius:14px;border:1px solid var(--border)}
+.shot-back{grid-column:1 / -1;background:none;border:1px solid var(--border);color:var(--muted);font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:8px;border-radius:10px;cursor:pointer;transition:all .15s;margin-bottom:2px}
+.shot-back:hover{border-color:var(--gold);color:var(--gold)}
+.shot-group-title{font-family:Barlow Condensed,sans-serif;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;text-align:center;margin-bottom:2px}
+.shot-sub-row{display:flex;flex-wrap:wrap;gap:6px}
+.shot-sub-row .shot-btn{flex:1 1 calc(50% - 3px)}
+
+.shot-btn{padding:.7rem .3rem;border-radius:12px;border:2px solid;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:Barlow Condensed,sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;line-height:1.2;text-align:center}
+.shot-btn:active{transform:scale(.95)}
+.shot-btn .s-ico{font-size:20px}
+.shot-btn.type-winner{border-color:var(--green);color:var(--green);background:rgba(34,197,94,.08)}
+.shot-btn.type-winner:hover{background:rgba(34,197,94,.2)}
+.shot-btn.type-faute{border-color:var(--red);color:var(--red);background:rgba(239,68,68,.08)}
+.shot-btn.type-faute:hover{background:rgba(239,68,68,.2)}
+
+.modal-cancel{width:100%;padding:.65rem;border-radius:10px;border:1px solid var(--border);background:none;color:var(--muted);font-family:Barlow Condensed,sans-serif;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .15s}
+.modal-cancel:hover{border-color:var(--muted);color:var(--text)}
+
+/* ── ADVANCED STATS TABLE ── */
+.stats-section{margin-bottom:.8rem}
+.stats-section-title{font-family:Barlow Condensed,sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:.5rem;display:flex;align-items:center;gap:6px}
+.stats-section-title.w{color:var(--green)}
+.stats-section-title.f{color:var(--red)}
+.stats-table{width:100%;border-collapse:collapse}
+.stats-table tr{border-bottom:1px solid var(--border)}
+.stats-table tr:last-child{border-bottom:none}
+.stats-table td{padding:.35rem .2rem;font-family:Barlow Condensed,sans-serif;font-size:14px;font-weight:700;vertical-align:middle}
+.stats-table .td-lbl{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-align:center;line-height:1.1}
+.stats-table .td-a{color:var(--blue);text-align:right;font-size:18px;width:36px}
+.stats-table .td-b{color:var(--orange);text-align:left;font-size:18px;width:36px}
+.stats-table .td-bar{padding:0 .4rem}
+.mini-bar{height:5px;border-radius:4px;overflow:hidden;background:var(--surface);display:flex}
+.mini-bar-a{background:var(--blue);transition:width .3s}
+.mini-bar-b{background:var(--orange);transition:width .3s}
+.stats-totals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:.6rem}
+.tot-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.6rem;text-align:center}
+.tot-val{font-family:Barlow Condensed,sans-serif;font-size:11px;font-weight:900;display:flex;justify-content:center;gap:8px}
+.tot-val span.a{color:var(--blue)}
+.tot-val span.b{color:var(--orange)}
+.tot-lbl{font-family:Barlow Condensed,sans-serif;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-top:2px}
+
+/* ── STATS PAR JOUEUR ── */
+.player-stats-section{margin-bottom:1rem}
+.player-stats-header{
+  font-family:Barlow Condensed,sans-serif;font-size:13px;font-weight:900;
+  letter-spacing:2px;text-transform:uppercase;
+  padding:.3rem .5rem;border-radius:6px;margin-bottom:.4rem;
+  display:inline-block;
+}
+.player-stats-header.pa{background:rgba(59,130,246,.15);color:var(--blue)}
+.player-stats-header.pb{background:rgba(249,115,22,.15);color:var(--orange)}
+.player-stats-table{width:100%;border-collapse:collapse;margin-bottom:.3rem}
+.player-stats-table tr{border-bottom:1px solid var(--border)}
+.player-stats-table tr:last-child{border-bottom:none}
+.player-stats-table td{padding:.3rem .2rem;font-family:Barlow Condensed,sans-serif;font-size:13px;font-weight:700;vertical-align:middle}
+.player-stats-table .td-lbl{color:var(--muted);font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-align:center}
+.player-stats-table .td-val{font-size:17px;font-weight:900;text-align:center;width:32px}
+.player-stats-table .td-val.pa{color:var(--blue)}
+.player-stats-table .td-val.pb{color:var(--orange)}
+.player-pair-divider{height:1px;background:var(--border);margin:.4rem 0 .6rem}
+
+@media(max-width:440px){
+  .score-header,.team-row{grid-template-columns:1fr 36px 36px 36px 64px;padding:.8rem .7rem}
+  .cell.point-cell{font-size:28px}
+  .shot-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.match-name-row{width:100%;max-width:560px;margin:.55rem auto 0;padding:0 1rem}
+.match-name-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:Barlow,sans-serif;font-size:13.5px;padding:8px 12px;outline:none;text-align:center}
+.match-name-input::placeholder{color:var(--muted)}
+.match-name-input:focus{border-color:var(--gold)}
+.tourney-back{display:block;text-align:center;margin-top:6px;font-size:12.5px;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.winner-btn.tourney-win{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+</style>
+
+<script>
+// Enregistrement du service worker (mode hors ligne). Échec silencieux si
+// non supporté ou si le fichier n'est pas encore déployé, pour ne jamais
+// bloquer le chargement normal de la page.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+</script>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top-row">
+    <div class="header-logo">Beach<span>/</span>Stats</div>
+    <div class="theme-switch-wrap">
+      <button class="header-gear-btn" onclick="toggleGearMenu(event)" aria-label="Menu">⚙</button>
+      <div class="theme-menu theme-menu-right" id="gearMenu">
+        <button class="theme-swatch gear-menu-item" onclick="openThemeSubmenu(event)" data-i18n="settings_theme">Thème<span class="menu-chevron">›</span></button>
+        <button class="theme-swatch gear-menu-item" onclick="openLangSubmenu(event)" data-i18n="settings_lang">Langue<span class="menu-chevron">›</span></button>
+        <button class="theme-swatch gear-menu-item" onclick="openPrefsMenu(event)" data-i18n="settings_prefs">Préférences<span class="menu-chevron">›</span></button>
+      </div>
+      <div class="theme-menu theme-menu-right" id="themeSubmenu">
+        <button class="prefs-back-btn" onclick="closeThemeSubmenu(event)" data-i18n="back">‹ Retour</button>
+        <button class="theme-swatch" data-theme-choice="dark" onclick="setTheme('dark')"><span class="sw sw-dark"></span><span data-i18n="theme_dark">Sombre</span></button>
+        <button class="theme-swatch" data-theme-choice="light" onclick="setTheme('light')"><span class="sw sw-light"></span><span data-i18n="theme_light">Clair</span></button>
+        <button class="theme-swatch" data-theme-choice="neon" onclick="setTheme('neon')"><span class="sw sw-neon"></span>Neon Beach<span class="lock-badge" data-i18n="badge_pro">🔒 PRO</span></button>
+        <button class="theme-swatch" data-theme-choice="sunset" onclick="setTheme('sunset')"><span class="sw sw-sunset"></span>Sunset Gold<span class="lock-badge" data-i18n="badge_pro">🔒 PRO</span></button>
+        <button class="theme-swatch" data-theme-choice="lagoon" onclick="setTheme('lagoon')"><span class="sw sw-lagoon"></span><span data-i18n="theme_lagoon">Lagon</span><span class="lock-badge" data-i18n="badge_pro">🔒 PRO</span></button>
+        <button class="theme-swatch" data-theme-choice="eclat" onclick="setTheme('eclat')"><span class="sw sw-eclat"></span><span data-i18n="theme_eclat">Éclat</span><span class="lock-badge" data-i18n="badge_pro">🔒 PRO</span></button>
+        <button class="theme-swatch" data-theme-choice="glacier" onclick="setTheme('glacier')"><span class="sw sw-glacier"></span><span data-i18n="theme_glacier">Glacier</span><span class="lock-badge" data-i18n="badge_pro">🔒 PRO</span></button>
+      </div>
+      <div class="theme-menu theme-menu-right" id="langSubmenu">
+        <button class="prefs-back-btn" onclick="closeLangSubmenu(event)" data-i18n="back">‹ Retour</button>
+        <button class="theme-swatch" data-lang-choice="fr" onclick="setLanguage('fr')">Français</button>
+        <button class="theme-swatch" data-lang-choice="en" onclick="setLanguage('en')">English</button>
+        <button class="theme-swatch" data-lang-choice="pt" onclick="setLanguage('pt')">Português</button>
+      </div>
+      <div class="theme-menu theme-menu-right" id="prefsMenu">
+        <button class="prefs-back-btn" onclick="closePrefsMenu(event)" data-i18n="back">‹ Retour</button>
+        <div class="prefs-menu-label" data-i18n="prefs_match">Match</div>
+        <button class="theme-swatch" data-stats-mode-choice="equipe" onclick="switchStatsMode('equipe')"><span class="sw sw-dark"></span><span data-i18n="mode_team">Par équipe</span></button>
+        <button class="theme-swatch" data-stats-mode-choice="joueur" onclick="switchStatsMode('joueur')"><span class="sw sw-light"></span><span data-i18n="mode_player">Par joueur</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="header-back" onclick="window.location.href='/historique'" data-i18n="btn_historique">📋 Historique</button>
+    <button class="header-back" onclick="window.location.href='/'" data-i18n="btn_accueil">← Accueil</button>
+  </div>
+</div>
+
+<div class="match-name-row"><input type="text" id="matchNameInput" class="match-name-input" maxlength="60" autocomplete="off" spellcheck="false" oninput="onMatchNameInput(this.value)"><a id="tourneyBackTop" class="tourney-back" style="display:none" href="/tournoi"></a></div>
+<div class="status-bar">
+  <div class="status-pill" id="setPill" data-i18n="status_warmup">Échauffement</div>
+  <div class="status-label" id="statusLabel" data-i18n="status_playing">En cours</div>
+</div>
+
+<div class="timer-wrap">
+  <div class="timer-display" id="timerDisplay">00:00</div>
+  <div class="timer-btns">
+    <button class="timer-btn start" id="timerStartBtn" onclick="timerToggle()" data-i18n="timer_start">▶ Start</button>
+    <button class="timer-btn live" id="liveShareBtn" onclick="toggleLiveShare()" data-i18n="live_btn">📡 Live</button>
+  </div>
+</div>
+
+<button type="button" class="correction-toggle" onclick="toggleCorrectionPanel()">
+  <span data-i18n="correction_toggle">⚙️ Rattraper le score</span>
+  <i class="correction-toggle-arrow" id="correctionArrow">▾</i>
+</button>
+<div class="correction-panel" id="correctionPanel">
+  <p class="correction-hint" data-i18n="correction_hint">Pour reprendre un match déjà commencé, ou rattraper un point/jeu oublié. N'affecte jamais les statistiques par coup.</p>
+  <div class="correction-grid">
+    <div class="correction-col">
+      <div class="correction-col-label a" data-i18n="team_a">Équipe A</div>
+      <div class="correction-btn-row">
+        <button class="correction-btn a minus" onclick="removeManualPoint(1)" data-i18n="minus_1pt">−1 Pt</button>
+        <button class="correction-btn a" onclick="addManualPoint(1)" data-i18n="plus_1pt">+1 Pt</button>
+      </div>
+      <div class="correction-btn-row">
+        <button class="correction-btn a minus" onclick="removeManualGame(1)" data-i18n="minus_1game">−1 Jeu</button>
+        <button class="correction-btn a" onclick="addManualGame(1)" data-i18n="plus_1game">+1 Jeu</button>
+      </div>
+    </div>
+    <div class="correction-col">
+      <div class="correction-col-label b" data-i18n="team_b">Équipe B</div>
+      <div class="correction-btn-row">
+        <button class="correction-btn b minus" onclick="removeManualPoint(2)" data-i18n="minus_1pt">−1 Pt</button>
+        <button class="correction-btn b" onclick="addManualPoint(2)" data-i18n="plus_1pt">+1 Pt</button>
+      </div>
+      <div class="correction-btn-row">
+        <button class="correction-btn b minus" onclick="removeManualGame(2)" data-i18n="minus_1game">−1 Jeu</button>
+        <button class="correction-btn b" onclick="addManualGame(2)" data-i18n="plus_1game">+1 Jeu</button>
+      </div>
+    </div>
+  </div>
+  <button type="button" class="correction-super-btn" onclick="jumpToSuperTiebreak()" data-i18n="jump_super_tb">⏩ Passer directement à 1 set partout (Super Tie-Break)</button>
+</div>
+
+<div class="server-indicator" id="serverIndicator" style="display:none">
+  <span class="server-ball">🎾</span>
+  <span data-i18n="serving_label">Au service :</span> <strong class="server-name"></strong>
+  <button type="button" class="server-change-btn" onclick="cycleServerManually()" data-i18n="btn_change">Changer</button>
+</div>
+
+<div class="server-modal-backdrop" id="serverModal">
+  <div class="server-modal-box">
+    <div class="server-modal-title" id="serverModalTitle" data-i18n="who_serves_first">Qui sert en premier ?</div>
+    <div class="server-modal-btns" id="serverModalBtns"></div>
+  </div>
+</div>
+
+<div class="live-modal-backdrop" id="liveModalBackdrop" onclick="closeLiveModal(event)">
+  <div class="live-modal" onclick="event.stopPropagation()">
+    <div class="live-modal-title" data-i18n="live_modal_title">📡 Partage en direct</div>
+    <div class="live-modal-body" id="liveModalBody">
+      <p data-i18n="live_modal_desc">Toute personne avec ce lien peut suivre le score et les stats en direct, sans pouvoir rien modifier.</p>
+      <div class="live-link-row">
+        <input type="text" id="liveLinkInput" readonly>
+        <button onclick="copyLiveLink()" id="liveCopyBtn" data-i18n="live_copy_btn">Copier</button>
+      </div>
+      <p class="live-modal-note" data-i18n="live_modal_note">Le lien reste actif tant que tu marques des points (ou pendant 6h max).</p>
+    </div>
+    <div class="live-modal-actions">
+      <button class="live-stop-btn" onclick="stopLiveShare()" data-i18n="live_stop_btn">Arrêter le partage</button>
+      <button class="live-close-btn" onclick="closeLiveModal()" data-i18n="live_close_btn">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div class="scoreboard">
+  <div class="score-header" id="scoreHeader">
+    <span data-i18n="header_team">Équipe</span>
+    <span>S1</span>
+    <span>S2</span>
+    <span>S3</span>
+    <span data-i18n="header_points">Points</span>
+  </div>
+  <div class="team-row team-a" id="rowA">
+    <div class="team-info">
+      <input type="text" class="team-name-input" id="teamLabelA" placeholder="Équipe A" maxlength="24" oninput="onTeamLabelInput('A')">
+      <div class="team-players" id="playersA"><span class="player-name" id="playerNameJ1">—</span><span class="player-name" id="playerNameJ2">—</span></div>
+    </div>
+    <div class="cell set-score" id="setA1">—</div>
+    <div class="cell set-score" id="setA2">—</div>
+    <div class="cell set-score" id="setA3">—</div>
+    <div class="cell point-cell" id="ptA">0</div>
+  </div>
+  <div class="team-row team-b" id="rowB">
+    <div class="team-info">
+      <input type="text" class="team-name-input" id="teamLabelB" placeholder="Équipe B" maxlength="24" oninput="onTeamLabelInput('B')">
+      <div class="team-players" id="playersB"><span class="player-name" id="playerNameJ3">—</span><span class="player-name" id="playerNameJ4">—</span></div>
+    </div>
+    <div class="cell set-score" id="setB1">—</div>
+    <div class="cell set-score" id="setB2">—</div>
+    <div class="cell set-score" id="setB3">—</div>
+    <div class="cell point-cell" id="ptB">0</div>
+  </div>
+</div>
+
+<div class="team-controls">
+  <div class="team-ctrl-label a" id="lblA">Équipe A</div>
+  <div class="ctrl-row">
+    <button class="btn-winner a" onclick="openShotModal(1,'winner')">
+      <span class="btn-icon">🎯</span>
+      <span class="btn-main" data-i18n="point_winner">Point gagnant</span>
+      <span class="btn-sub" data-i18n="point_winner_sub">Coup gagnant</span>
+    </button>
+    <button class="btn-faute a" onclick="openShotModal(2,'faute')">
+      <span class="btn-icon">💥</span>
+      <span class="btn-main" data-i18n="point_fault">Faute directe</span>
+      <span class="btn-sub" data-i18n="point_fault_sub_a">Point à B</span>
+    </button>
+  </div>
+</div>
+
+<div class="team-controls">
+  <div class="team-ctrl-label b" id="lblB">Équipe B</div>
+  <div class="ctrl-row">
+    <button class="btn-winner b" onclick="openShotModal(2,'winner')">
+      <span class="btn-icon">🎯</span>
+      <span class="btn-main" data-i18n="point_winner">Point gagnant</span>
+      <span class="btn-sub" data-i18n="point_winner_sub">Coup gagnant</span>
+    </button>
+    <button class="btn-faute b" onclick="openShotModal(1,'faute')">
+      <span class="btn-icon">💥</span>
+      <span class="btn-main" data-i18n="point_fault">Faute directe</span>
+      <span class="btn-sub" data-i18n="point_fault_sub_b">Point à A</span>
+    </button>
+  </div>
+</div>
+
+<div class="team-controls" id="joueurCtrlJ1" style="display:none">
+  <div class="team-ctrl-label a" id="lblJ1"></div>
+  <div class="ctrl-row">
+    <button class="btn-winner a" onclick="openShotModal(1,'winner',1)">
+      <span class="btn-icon">🎯</span>
+      <span class="btn-main" data-i18n="point_winner">Point gagnant</span>
+      <span class="btn-sub" data-i18n="point_winner_sub">Coup gagnant</span>
+    </button>
+    <button class="btn-faute a" onclick="openShotModal(2,'faute',1)">
+      <span class="btn-icon">💥</span>
+      <span class="btn-main" data-i18n="point_fault">Faute directe</span>
+      <span class="btn-sub" data-i18n="point_fault_sub_a">Point à B</span>
+    </button>
+  </div>
+</div>
+
+<div class="team-controls" id="joueurCtrlJ2" style="display:none">
+  <div class="team-ctrl-label a" id="lblJ2"></div>
+  <div class="ctrl-row">
+    <button class="btn-winner a" onclick="openShotModal(1,'winner',2)">
+      <span class="btn-icon">🎯</span>
+      <span class="btn-main" data-i18n="point_winner">Point gagnant</span>
+      <span class="btn-sub" data-i18n="point_winner_sub">Coup gagnant</span>
+    </button>
+    <button class="btn-faute a" onclick="openShotModal(2,'faute',2)">
+      <span class="btn-icon">💥</span>
+      <span class="btn-main" data-i18n="point_fault">Faute directe</span>
+      <span class="btn-sub" data-i18n="point_fault_sub_a">Point à B</span>
+    </button>
+  </div>
+</div>
+
+<div class="team-controls" id="joueurCtrlJ3" style="display:none">
+  <div class="team-ctrl-label b" id="lblJ3"></div>
+  <div class="ctrl-row">
+    <button class="btn-winner b" onclick="openShotModal(2,'winner',3)">
+      <span class="btn-icon">🎯</span>
+      <span class="btn-main" data-i18n="point_winner">Point gagnant</span>
+      <span class="btn-sub" data-i18n="point_winner_sub">Coup gagnant</span>
+    </button>
+    <button class="btn-faute b" onclick="openShotModal(1,'faute',3)">
+      <span class="btn-icon">💥</span>
+      <span class="btn-main" data-i18n="point_fault">Faute directe</span>
+      <span class="btn-sub" data-i18n="point_fault_sub_b">Point à A</span>
+    </button>
+  </div>
+</div>
+
+<div class="team-controls" id="joueurCtrlJ4" style="display:none">
+  <div class="team-ctrl-label b" id="lblJ4"></div>
+  <div class="ctrl-row">
+    <button class="btn-winner b" onclick="openShotModal(2,'winner',4)">
+      <span class="btn-icon">🎯</span>
+      <span class="btn-main" data-i18n="point_winner">Point gagnant</span>
+      <span class="btn-sub" data-i18n="point_winner_sub">Coup gagnant</span>
+    </button>
+    <button class="btn-faute b" onclick="openShotModal(1,'faute',4)">
+      <span class="btn-icon">💥</span>
+      <span class="btn-main" data-i18n="point_fault">Faute directe</span>
+      <span class="btn-sub" data-i18n="point_fault_sub_b">Point à A</span>
+    </button>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn-action undo" onclick="undo()" data-i18n="btn_undo">↩ Annuler</button>
+  <button class="btn-action pdf" onclick="exportPDF()" data-i18n="btn_export_pdf">⬇ PDF</button>
+  <button class="btn-action reset" onclick="resetMatch()" data-i18n="btn_reset">⟳ Reset</button>
+</div>
+
+<div class="stats-card" id="statsCard">
+  <div class="stats-title" data-i18n="stats_detailed_title">Stats détaillées</div>
+  <div class="stats-view-switch" id="statsViewSwitch"></div>
+  <div id="statsContent"></div>
+</div>
+
+<div class="log-wrap">
+  <div class="log-title" data-i18n="log_title">Journal du match</div>
+  <div class="log-list" id="logList"></div>
+</div>
+
+<div class="modal-overlay" id="shotModal">
+  <div class="modal">
+    <div class="modal-context" id="modalContext">—</div>
+    <div class="shot-grid" id="shotGrid"></div>
+    <button class="modal-cancel" onclick="closeShotModal()" data-i18n="btn_cancel">Annuler</button>
+  </div>
+</div>
+
+<div class="winner-overlay" id="winnerOverlay">
+  <div class="winner-box">
+    <div class="winner-trophy">🏆</div>
+    <div class="winner-label" data-i18n="match_winner">Vainqueur du match</div>
+    <div class="winner-name" id="winnerName">—</div>
+    <div class="winner-score" id="winnerScore">—</div>
+    <div class="winner-stats">
+      <div class="ws-box">
+        <div class="ws-val a" id="ws-wA">0</div><div class="ws-lbl" data-i18n="ws_winners_a">Winners A</div>
+        <div class="ws-val b" id="ws-wB" style="margin-top:6px">0</div><div class="ws-lbl" data-i18n="ws_winners_b">Winners B</div>
+      </div>
+      <div class="ws-box">
+        <div class="ws-val a" id="ws-fA">0</div><div class="ws-lbl" data-i18n="ws_faults_a">Fautes A</div>
+        <div class="ws-val b" id="ws-fB" style="margin-top:6px">0</div><div class="ws-lbl" data-i18n="ws_faults_b">Fautes B</div>
+      </div>
+    </div>
+    <div class="winner-actions">
+      <a id="tourneyBackWinner" class="winner-btn primary tourney-win" style="display:none" href="/tournoi"></a>
+      <button class="winner-btn primary" onclick="exportPDF()" data-i18n="btn_download_pdf">⬇ Télécharger PDF</button>
+      <button class="winner-btn secondary" onclick="resetMatch()" data-i18n="new_match">Nouveau match</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="winner-overlay" id="resumeOverlay">
+  <div class="winner-box">
+    <div class="winner-trophy">💾</div>
+    <div class="winner-label" data-i18n="match_in_progress">Match en cours détecté</div>
+    <div class="winner-name" id="resumeMatchup" style="font-size:22px">—</div>
+    <div class="winner-score" id="resumeScoreInfo">—</div>
+    <div class="winner-actions">
+      <button class="winner-btn primary" onclick="confirmResume()" data-i18n="resume_match">Reprendre ce match</button>
+      <button class="winner-btn secondary" onclick="discardResume()" data-i18n="new_match">Nouveau match</button>
+    </div>
+  </div>
+</div>
+
+<script src="/barlow-font.js"></script>
+<script src="/shared.js"></script>
+<script>
+// ── LANGUES (chargé en premier : SHOT_LBL et tout le reste en dépendent) ──
+const I18N = {
+  fr: {
+    settings_theme: "Thème", settings_lang: "Langue", settings_prefs: "Préférences",
+    back: "‹ Retour", prefs_match: "Match",
+    theme_dark: "Sombre", theme_light: "Clair", theme_lagoon: "Lagon", theme_eclat: "Éclat", theme_glacier: "Glacier",
+    badge_pro: "🔒 PRO",
+    btn_historique: "📋 Historique", btn_accueil: "← Accueil",
+    mode_team: "Par équipe", mode_player: "Par joueur",
+    status_warmup: "Échauffement", status_playing: "En cours", status_over: "Terminé",
+    status_tb: "Tie-Break", status_tb_target: "7 points, 2 d'écart", status_tb_short: "7 pts",
+    status_super_tb: "Super Tie-Break", status_super_tb_target: "10 points, 2 d'écart", status_super_tb_short: "10 pts",
+    timer_start: "▶ Start", timer_pause: "⏸ Pause",
+    live_btn: "📡 Live",
+    correction_toggle: "⚙️ Rattraper le score",
+    correction_hint: "Pour reprendre un match déjà commencé, ou rattraper un point/jeu oublié. N'affecte jamais les statistiques par coup.",
+    team_a: "Équipe A", team_b: "Équipe B",
+    minus_1pt: "−1 Pt", plus_1pt: "+1 Pt", minus_1game: "−1 Jeu", plus_1game: "+1 Jeu",
+    jump_super_tb: "⏩ Passer directement à 1 set partout (Super Tie-Break)",
+    confirm_jump_super_tb: "Passer directement à 1 set partout et démarrer le Super Tie-Break ? Cette action remplace le score actuel des sets.",
+    serving_label: "Au service :", btn_change: "Changer",
+    who_serves_first: "Qui sert en premier ?", who_serves_first_other: "Et en face, qui sert en premier ?",
+    team_prefix: "Équipe ",
+    live_modal_title: "📡 Partage en direct",
+    live_modal_desc: "Toute personne avec ce lien peut suivre le score et les stats en direct, sans pouvoir rien modifier.",
+    live_copy_btn: "Copier", live_copied: "Copié !",
+    live_modal_note: "Le lien reste actif tant que tu marques des points (ou pendant 6h max).",
+    live_stop_btn: "Arrêter le partage", live_close_btn: "Fermer",
+    header_team: "Équipe", header_points: "Points",
+    btn_undo: "↩ Annuler", btn_export_pdf: "⬇ PDF", btn_reset: "⟳ Reset", btn_cancel: "Annuler",
+    stats_detailed_title: "Stats détaillées",
+    point_winner: "Point gagnant", point_winner_sub: "Coup gagnant",
+    point_fault: "Faute directe", point_fault_sub_a: "Point à B", point_fault_sub_b: "Point à A",
+    log_title: "Journal du match",
+    match_winner: "Vainqueur du match", ws_winners_a: "Winners A", ws_winners_b: "Winners B",
+    ws_faults_a: "Fautes A", ws_faults_b: "Fautes B",
+    btn_download_pdf: "⬇ Télécharger PDF", new_match: "Nouveau match",
+    match_in_progress: "Match en cours détecté", resume_match: "Reprendre ce match",
+    resume_sets_games: "Sets {s1}-{s2} · Jeux {g1}-{g2}",
+    confirm_reset: "Remettre à zéro ?",
+    log_match_created_simple: "🎾 Match créé",
+    log_match_started: "▶️ Match démarré",
+    log_wins_game: "remporte le jeu ({score})",
+    log_wins_supertb_match: "remporte le super tie-break ({score}) et le match !",
+    log_wins_set: "remporte le set ({score})",
+    log_match_winner: "🏆 VICTOIRE !",
+    log_jump_super_tb: "⏩ Passage direct au Super Tie-Break (1 set partout)",
+    log_super_tb_start3: "⚡ Super Tie-Break (3e set) !",
+    winner_score_line: "Sets {s1}-{s2} — {duration}",
+    shot_service: "Service", shot_splus1: "Service +1", shot_smash: "Smash", shot_roule: "Bras roulé",
+    shot_retour: "Retour", shot_amorti: "Amorti", shot_lob: "Lob", shot_rush: "Rush", shot_defense: "Défense",
+    mod_cd: "CD", mod_rev: "REV",
+    total_match: "Total match", set_n: "Set {n}", set_current: " (en cours)",
+    stat_winning_shots: "Points gagnants", stat_faults2: "Fautes directes", stat_points_won2: "Points gagnés",
+    detail_winners: "🎯 Détail — Points gagnants", detail_faults: "💥 Détail — Fautes directes",
+    stats_player_header: "Joueur", stats_w_short: "W", stats_f_short: "F",
+    modal_winner_by: "🎯 Point gagnant par", modal_fault_by: "💥 Faute directe de",
+  },
+  en: {
+    settings_theme: "Theme", settings_lang: "Language", settings_prefs: "Preferences",
+    back: "‹ Back", prefs_match: "Match",
+    theme_dark: "Dark", theme_light: "Light", theme_lagoon: "Lagoon", theme_eclat: "Radiance", theme_glacier: "Glacier",
+    badge_pro: "🔒 PRO",
+    btn_historique: "📋 History", btn_accueil: "← Home",
+    mode_team: "By team", mode_player: "By player",
+    status_warmup: "Warm-up", status_playing: "In progress", status_over: "Finished",
+    status_tb: "Tiebreak", status_tb_target: "7 points, win by 2", status_tb_short: "7 pts",
+    status_super_tb: "Super Tiebreak", status_super_tb_target: "10 points, win by 2", status_super_tb_short: "10 pts",
+    timer_start: "▶ Start", timer_pause: "⏸ Pause",
+    live_btn: "📡 Live",
+    correction_toggle: "⚙️ Adjust score",
+    correction_hint: "To resume a match already in progress, or fix a missed point/game. Never affects shot-by-shot stats.",
+    team_a: "Team A", team_b: "Team B",
+    minus_1pt: "−1 Pt", plus_1pt: "+1 Pt", minus_1game: "−1 Game", plus_1game: "+1 Game",
+    jump_super_tb: "⏩ Jump straight to 1 set all (Super Tiebreak)",
+    confirm_jump_super_tb: "Jump straight to 1 set all and start the Super Tiebreak? This replaces the current set score.",
+    serving_label: "Serving:", btn_change: "Change",
+    who_serves_first: "Who serves first?", who_serves_first_other: "And on the other side, who serves first?",
+    team_prefix: "Team ",
+    live_modal_title: "📡 Live sharing",
+    live_modal_desc: "Anyone with this link can follow the score and stats live, without being able to change anything.",
+    live_copy_btn: "Copy", live_copied: "Copied!",
+    live_modal_note: "The link stays active as long as you're scoring points (or for 6h max).",
+    live_stop_btn: "Stop sharing", live_close_btn: "Close",
+    header_team: "Team", header_points: "Points",
+    btn_undo: "↩ Undo", btn_export_pdf: "⬇ PDF", btn_reset: "⟳ Reset", btn_cancel: "Cancel",
+    stats_detailed_title: "Detailed stats",
+    point_winner: "Winner", point_winner_sub: "Winning shot",
+    point_fault: "Unforced error", point_fault_sub_a: "Point to B", point_fault_sub_b: "Point to A",
+    log_title: "Match log",
+    match_winner: "Match winner", ws_winners_a: "Winners A", ws_winners_b: "Winners B",
+    ws_faults_a: "Errors A", ws_faults_b: "Errors B",
+    btn_download_pdf: "⬇ Download PDF", new_match: "New match",
+    match_in_progress: "Match in progress found", resume_match: "Resume this match",
+    resume_sets_games: "Sets {s1}-{s2} · Games {g1}-{g2}",
+    confirm_reset: "Reset to zero?",
+    log_match_created_simple: "🎾 Match created",
+    log_match_started: "▶️ Match started",
+    log_wins_game: "wins the game ({score})",
+    log_wins_supertb_match: "wins the super tiebreak ({score}) and the match!",
+    log_wins_set: "wins the set ({score})",
+    log_match_winner: "🏆 VICTORY!",
+    log_jump_super_tb: "⏩ Jumped straight to Super Tiebreak (1 set all)",
+    log_super_tb_start3: "⚡ Super Tiebreak (3rd set)!",
+    winner_score_line: "Sets {s1}-{s2} — {duration}",
+    shot_service: "Serve", shot_splus1: "Serve +1", shot_smash: "Smash", shot_roule: "Groundstroke",
+    shot_retour: "Return", shot_amorti: "Drop shot", shot_lob: "Lob", shot_rush: "Rush", shot_defense: "Defense",
+    mod_cd: "FH", mod_rev: "BH",
+    total_match: "Full match", set_n: "Set {n}", set_current: " (in progress)",
+    stat_winning_shots: "Winners", stat_faults2: "Unforced errors", stat_points_won2: "Points won",
+    detail_winners: "🎯 Detail — Winners", detail_faults: "💥 Detail — Unforced errors",
+    stats_player_header: "Player", stats_w_short: "W", stats_f_short: "E",
+    modal_winner_by: "🎯 Winner by", modal_fault_by: "💥 Unforced error by",
+  },
+  pt: {
+    settings_theme: "Tema", settings_lang: "Idioma", settings_prefs: "Preferências",
+    back: "‹ Voltar", prefs_match: "Partida",
+    theme_dark: "Escuro", theme_light: "Claro", theme_lagoon: "Lagoa", theme_eclat: "Brilho", theme_glacier: "Glaciar",
+    badge_pro: "🔒 PRO",
+    btn_historique: "📋 Histórico", btn_accueil: "← Início",
+    mode_team: "Por equipe", mode_player: "Por jogador",
+    status_warmup: "Aquecimento", status_playing: "Em andamento", status_over: "Encerrada",
+    status_tb: "Tie-Break", status_tb_target: "7 pontos, 2 de diferença", status_tb_short: "7 pts",
+    status_super_tb: "Super Tie-Break", status_super_tb_target: "10 pontos, 2 de diferença", status_super_tb_short: "10 pts",
+    timer_start: "▶ Iniciar", timer_pause: "⏸ Pausar",
+    live_btn: "📡 Ao vivo",
+    correction_toggle: "⚙️ Corrigir placar",
+    correction_hint: "Para retomar uma partida já iniciada, ou corrigir um ponto/game esquecido. Nunca afeta as estatísticas por jogada.",
+    team_a: "Equipe A", team_b: "Equipe B",
+    minus_1pt: "−1 Pt", plus_1pt: "+1 Pt", minus_1game: "−1 Game", plus_1game: "+1 Game",
+    jump_super_tb: "⏩ Ir direto para 1 set a 1 (Super Tie-Break)",
+    confirm_jump_super_tb: "Ir direto para 1 set a 1 e começar o Super Tie-Break? Isso substitui o placar atual dos sets.",
+    serving_label: "Sacando:", btn_change: "Trocar",
+    who_serves_first: "Quem saca primeiro?", who_serves_first_other: "E do outro lado, quem saca primeiro?",
+    team_prefix: "Equipe ",
+    live_modal_title: "📡 Compartilhamento ao vivo",
+    live_modal_desc: "Qualquer pessoa com este link pode acompanhar o placar e as estatísticas ao vivo, sem poder alterar nada.",
+    live_copy_btn: "Copiar", live_copied: "Copiado!",
+    live_modal_note: "O link fica ativo enquanto você marcar pontos (ou por até 6h).",
+    live_stop_btn: "Parar compartilhamento", live_close_btn: "Fechar",
+    header_team: "Equipe", header_points: "Pontos",
+    btn_undo: "↩ Desfazer", btn_export_pdf: "⬇ PDF", btn_reset: "⟳ Reiniciar", btn_cancel: "Cancelar",
+    stats_detailed_title: "Stats detalhadas",
+    point_winner: "Winner", point_winner_sub: "Golpe vencedor",
+    point_fault: "Erro não forçado", point_fault_sub_a: "Ponto para B", point_fault_sub_b: "Ponto para A",
+    log_title: "Histórico da partida",
+    match_winner: "Vencedor da partida", ws_winners_a: "Winners A", ws_winners_b: "Winners B",
+    ws_faults_a: "Erros A", ws_faults_b: "Erros B",
+    btn_download_pdf: "⬇ Baixar PDF", new_match: "Nova partida",
+    match_in_progress: "Partida em andamento encontrada", resume_match: "Retomar esta partida",
+    resume_sets_games: "Sets {s1}-{s2} · Games {g1}-{g2}",
+    confirm_reset: "Zerar tudo?",
+    log_match_created_simple: "🎾 Partida criada",
+    log_match_started: "▶️ Partida iniciada",
+    log_wins_game: "vence o game ({score})",
+    log_wins_supertb_match: "vence o super tie-break ({score}) e a partida!",
+    log_wins_set: "vence o set ({score})",
+    log_match_winner: "🏆 VITÓRIA!",
+    log_jump_super_tb: "⏩ Avançou direto para o Super Tie-Break (1 set a 1)",
+    log_super_tb_start3: "⚡ Super Tie-Break (3º set)!",
+    winner_score_line: "Sets {s1}-{s2} — {duration}",
+    shot_service: "Saque", shot_splus1: "Saque +1", shot_smash: "Smash", shot_roule: "Fundo de quadra",
+    shot_retour: "Retorno", shot_amorti: "Amortecida", shot_lob: "Lob", shot_rush: "Rush", shot_defense: "Defesa",
+    mod_cd: "DIR", mod_rev: "ESQ",
+    total_match: "Partida toda", set_n: "Set {n}", set_current: " (em andamento)",
+    stat_winning_shots: "Winners", stat_faults2: "Erros não forçados", stat_points_won2: "Pontos ganhos",
+    detail_winners: "🎯 Detalhe — Winners", detail_faults: "💥 Detalhe — Erros não forçados",
+    stats_player_header: "Jogador", stats_w_short: "W", stats_f_short: "E",
+    modal_winner_by: "🎯 Winner de", modal_fault_by: "💥 Erro não forçado de",
+  },
+};
+
+let currentLang = localStorage.getItem('beachstats_lang');
+if (!currentLang) {
+  const nav = (navigator.language || 'fr').toLowerCase();
+  currentLang = nav.startsWith('pt') ? 'pt' : nav.startsWith('en') ? 'en' : 'fr';
+}
+
+
+function applyLanguageToDOM() {
+  document.documentElement.lang = currentLang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-lang-choice]').forEach(b => {
+    b.classList.toggle('active', b.dataset.langChoice === currentLang);
+  });
+  rebuildShotLbl();
+}
+
+function rebuildShotLbl() {
+  const b = key => t('shot_' + key);
+  const cd = t('mod_cd'), rev = t('mod_rev');
+  Object.assign(SHOT_LBL, {
+    service: b('service'), service_1: b('service')+' Z1', service_2: b('service')+' Z2', service_3: b('service')+' Z3', service_4: b('service')+' Z4', service_5: b('service')+' Z5',
+    splus1: b('splus1'), splus1_amorti: b('splus1')+' '+b('amorti'), splus1_rush: b('splus1')+' '+b('rush'), splus1_lob: b('splus1')+' '+b('lob'), splus1_smash: b('splus1')+' '+b('smash'),
+    smash: b('smash'),
+    roule: b('roule'), roule_amorti: b('roule')+' '+b('amorti'), roule_lob: b('roule')+' '+b('lob'),
+    retour: b('retour'), retour_cd: b('retour')+' '+cd, retour_rev: b('retour')+' '+rev,
+    amorti: b('amorti'), amorti_cd: b('amorti')+' '+cd, amorti_rev: b('amorti')+' '+rev,
+    lob: b('lob'), lob_cd: b('lob')+' '+cd, lob_rev: b('lob')+' '+rev, lob_rainbow: b('lob')+' Rainbow',
+    rush: b('rush'), rush_cd: b('rush')+' '+cd, rush_rev: b('rush')+' '+rev, rush_rainbow: b('rush')+' Rainbow',
+    defense: b('defense'), defense_cd: b('defense')+' '+cd, defense_rev: b('defense')+' '+rev,
+  });
+}
+
+function setLanguage(lang) {
+  currentLang = lang;
+  localStorage.setItem('beachstats_lang', lang);
+  applyLanguageToDOM();
+  document.getElementById('langSubmenu')?.classList.remove('open');
+  document.getElementById('statusLabel').textContent = matchOver ? t('status_over') : (inSuperTiebreak ? t('status_super_tb_target') : (inTiebreak ? t('status_tb_target') : t('status_playing')));
+  document.getElementById('timerStartBtn').textContent = timerRunning ? t('timer_pause') : t('timer_start');
+  if (typeof initNames === 'function') initNames();
+  if (typeof renderStats === 'function') renderStats();
+  if (typeof renderStatsViewSwitch === 'function') renderStatsViewSwitch();
+}
+
+// ── CONFIGURATION DES COUPS ──────────────────────────────────────────────────
+const BASE_SHOTS = ['service', 'splus1', 'retour', 'smash', 'roule', 'amorti', 'lob', 'rush', 'defense'];
+const SHOT_BASE_LBL = {service:'Service', splus1:'Service +1', smash:'Smash', roule:'Bras roulé', retour:'Retour', amorti:'Amorti', lob:'Lob', rush:'Rush', defense:'Défense'};
+let SHOT_LBL = {
+  service:'Service', service_1:'Service Z1', service_2:'Service Z2', service_3:'Service Z3', service_4:'Service Z4', service_5:'Service Z5',
+  splus1:'Service +1', splus1_amorti:'Service +1 Amorti', splus1_rush:'Service +1 Rush', splus1_lob:'Service +1 Lob', splus1_smash:'Service +1 Smash',
+  smash:'Smash',
+  roule:'Bras roulé', roule_amorti:'Bras roulé Amorti', roule_lob:'Bras roulé Lob',
+  retour:'Retour', retour_cd:'Retour CD', retour_rev:'Retour REV',
+  amorti:'Amorti', amorti_cd:'Amorti CD', amorti_rev:'Amorti REV',
+  lob:'Lob', lob_cd:'Lob CD', lob_rev:'Lob REV', lob_rainbow:'Lob Rainbow',
+  rush:'Rush', rush_cd:'Rush CD', rush_rev:'Rush REV', rush_rainbow:'Rush Rainbow',
+  defense:'Défense', defense_cd:'Défense CD', defense_rev:'Défense REV'
+};
+const SHOT_ICO = {service:'🎾', splus1:'🚀', smash:'💥', roule:'🔄', retour:'↩️', amorti:'🪶', lob:'🎣', rush:'⚡', defense:'🛡️'};
+
+// Liste complète des clés pour les statistiques
+const ALL_SHOT_KEYS = [
+  'service_1', 'service_2', 'service_3', 'service_4', 'service_5',
+  'splus1_amorti', 'splus1_rush', 'splus1_lob', 'splus1_smash',
+  'retour_cd', 'retour_rev',
+  'smash',
+  'roule_amorti', 'roule_lob',
+  'amorti_cd', 'amorti_rev',
+  'lob_cd', 'lob_rev', 'lob_rainbow', 
+  'rush_cd', 'rush_rev', 'rush_rainbow',
+  'defense_cd', 'defense_rev'
+];
+
+// ── STATS MODE (lu depuis l'URL passée par index.html) ──────────────────────
+const _p = new URLSearchParams(window.location.search);
+// Si l'URL ne contient pas les noms (ex: retour sur cette page via le
+// bouton "Reprendre le match" de l'historique, sans paramètres), on relit
+// mode + noms depuis la dernière progression sauvegardée pour ce mode.
+let _savedIdentity = null;
+if (!_p.get('j1')) {
+  try {
+    const raw = localStorage.getItem('beachstats_inprogress_avancees');
+    if (raw) _savedIdentity = JSON.parse(raw);
+  } catch(e) {}
+}
+let statsMode = _p.get('mode') || (_savedIdentity && _savedIdentity.statsMode) || 'equipe'; // 'equipe' | 'joueur'
+
+// ── PLAYER NAMES ─────────────────────────────────────────────────────────────
+const players = {
+  j1: _p.get('j1') || (_savedIdentity && _savedIdentity.players && _savedIdentity.players.j1) || 'Joueur 1',
+  j2: _p.get('j2') || (_savedIdentity && _savedIdentity.players && _savedIdentity.players.j2) || 'Joueur 2',
+  j3: _p.get('j3') || (_savedIdentity && _savedIdentity.players && _savedIdentity.players.j3) || 'Joueur 3',
+  j4: _p.get('j4') || (_savedIdentity && _savedIdentity.players && _savedIdentity.players.j4) || 'Joueur 4'
+};
+// ── NOM DU MATCH + LIEN TOURNOI (optionnels) ──────────────────────────────
+// matchName : nom libre affiché dans l'historique (ex. « Quart de finale »).
+// tournamentRef : si le match vient d'un tournoi, identifie le tournoi et la
+// rencontre pour que la page Tournoi récupère le résultat automatiquement.
+let matchName = (_p.get('matchName') || (_savedIdentity && _savedIdentity.matchName) || '').slice(0, 60);
+let tournamentRef = (_p.get('tid') && _p.get('tmatch'))
+  ? { id: _p.get('tid'), match: _p.get('tmatch') }
+  : ((_savedIdentity && _savedIdentity.tournamentRef) || null);
+const _MN_PH = { fr: 'Nom du match (optionnel)', en: 'Match name (optional)', pt: 'Nome do jogo (opcional)' };
+function syncMatchNameInput() {
+  const el = document.getElementById('matchNameInput');
+  if (!el) return;
+  el.value = matchName;
+  let l = 'fr'; try { l = localStorage.getItem('beachstats_lang') || 'fr'; } catch (e) {}
+  el.placeholder = _MN_PH[l] || _MN_PH.fr;
+  // lien de retour vers le tournoi, si ce match en fait partie
+  const _tl = { fr: 'Retour au tournoi', en: 'Back to tournament', pt: 'Voltar ao torneio' };
+  ['tourneyBackTop', 'tourneyBackWinner'].forEach(id => {
+    const a = document.getElementById(id);
+    if (!a) return;
+    if (tournamentRef && tournamentRef.id) {
+      a.href = '/tournoi#' + encodeURIComponent(tournamentRef.id);
+      a.textContent = (id === 'tourneyBackWinner' ? '🏆 ' : '← ') + (_tl[l] || _tl.fr);
+      a.style.display = '';
+    } else { a.style.display = 'none'; }
+  });
+}
+function onMatchNameInput(v) {
+  matchName = String(v || '').slice(0, 60);
+  if (typeof saveProgress === 'function') { try { saveProgress(); } catch (e) {} }
+}
+syncMatchNameInput();
+
+const nameA = players.j1 + ' / ' + players.j2;
+const nameB = players.j3 + ' / ' + players.j4;
+
+// ── NOM D'ÉQUIPE PERSONNALISÉ ────────────────────────────────────────────
+// Optionnel : si laissé vide, le champ affiche simplement le placeholder
+// "Équipe A" / "Équipe B" — aucune valeur n'est alors envoyée nulle part.
+let teamLabelA = _p.get('teamA') || '';
+let teamLabelB = _p.get('teamB') || '';
+
+
+function initNames() {
+  document.getElementById('playerNameJ1').textContent = players.j1;
+  document.getElementById('playerNameJ2').textContent = players.j2;
+  document.getElementById('playerNameJ3').textContent = players.j3;
+  document.getElementById('playerNameJ4').textContent = players.j4;
+  document.getElementById('teamLabelA').value = teamLabelA;
+  document.getElementById('teamLabelB').value = teamLabelB;
+  const shortA = players.j1.split(' ')[0] + ' & ' + players.j2.split(' ')[0];
+  const shortB = players.j3.split(' ')[0] + ' & ' + players.j4.split(' ')[0];
+  document.getElementById('lblA').textContent = t('team_a') + ' — ' + shortA;
+  document.getElementById('lblB').textContent = t('team_b') + ' — ' + shortB;
+  document.getElementById('lblJ1').textContent = players.j1;
+  document.getElementById('lblJ2').textContent = players.j2;
+  document.getElementById('lblJ3').textContent = players.j3;
+  document.getElementById('lblJ4').textContent = players.j4;
+  applyStatsModeVisibility();
+}
+
+// Bascule l'affichage entre panneaux "équipe" et panneaux "par joueur", dans
+// les deux sens (contrairement à l'ancienne logique qui ne gérait que le cas
+// "joueur", l'état par défaut du HTML étant déjà "équipe").
+function applyStatsModeVisibility() {
+  const teamA = document.getElementById('lblA').closest('.team-controls');
+  const teamB = document.getElementById('lblB').closest('.team-controls');
+  const joueurPanels = ['joueurCtrlJ1','joueurCtrlJ2','joueurCtrlJ3','joueurCtrlJ4'];
+  if (statsMode === 'joueur') {
+    teamA.style.display = 'none';
+    teamB.style.display = 'none';
+    joueurPanels.forEach(id => document.getElementById(id).style.display = '');
+  } else {
+    teamA.style.display = '';
+    teamB.style.display = '';
+    joueurPanels.forEach(id => document.getElementById(id).style.display = 'none');
+  }
+}
+
+// Change de mode ("par équipe" / "par joueur") directement depuis les
+// Préférences, sans jamais avoir à retourner à l'accueil. Rien n'est perdu :
+// les stats équipe ET joueur sont toujours suivies en parallèle en interne.
+function switchStatsMode(newMode) {
+  if (statsMode !== newMode) {
+    statsMode = newMode;
+    applyStatsModeVisibility();
+    renderStats();
+    saveProgress();
+  }
+  refreshPrefsMenuUI();
+  document.getElementById('prefsMenu')?.classList.remove('open');
+}
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let p1=0, p2=0, g1=0, g2=0, s1=0, s2=0;
+let setHistory=[];
+let inTiebreak=false, inSuperTiebreak=false, matchOver=false;
+
+// ── SERVICE (qui sert actuellement) ──────────────────────────────────────
+let firstServingTeam = null;
+let serverTeamAFirst = null;
+let serverTeamBFirst = null;
+let matchGameCount = 0;
+let serverManualAdjustment = 0;
+let pendingCycleAdjustment = null; // cran en attente si "Changer" a dû poser une question avant de l'appliquer
+
+function emptyStats(){
+  const base = {pA:0, pB:0};
+  for(const t of ['A','B']) {
+    for(const tp of ['w','f']) {
+      for(const s of ALL_SHOT_KEYS) base[tp+t+'_'+s]=0;
+    }
+  }
+  for(const n of [1,2,3,4]) {
+    for(const tp of ['w','f']) {
+      for(const s of ALL_SHOT_KEYS) base[tp+n+'_'+s]=0;
+    }
+  }
+  return base;
+}
+let stats = emptyStats();
+let history = [];
+let matchLog = [];
+const TP = ['0','15','30','40'];
+
+// ── VUE DES STATS : TOTAL DU MATCH OU PAR SET ───────────────────────────────
+// `stats` cumule toujours l'ensemble du match. À chaque set terminé, on
+// capture une photo de `stats` à cet instant ; les stats d'un set donné sont
+// alors la différence entre deux photos consécutives. Seul le panneau "Stats
+// détaillées" bascule sur cette vue ; la cartographie par zone et le PDF
+// restent basés sur les stats totales du match.
+let setSnapshots = [];        // stats cumulées à la fin de chaque set terminé
+let statsViewMode = 'total';  // 'total' | 'set'
+let statsViewSetIdx = 1;      
+// Réduit un objet stats (détaillé par coup/zone) à ses totaux Winners/Fautes/Points
+// par équipe — utilisé pour le récap "Détail par set" du PDF et pour l'historique.
+function aggregateStats(s) {
+  return {
+    wA: ALL_SHOT_KEYS.reduce((t,sh)=>t+(s['wA_'+sh]||0),0),
+    wB: ALL_SHOT_KEYS.reduce((t,sh)=>t+(s['wB_'+sh]||0),0),
+    fA: ALL_SHOT_KEYS.reduce((t,sh)=>t+(s['fA_'+sh]||0),0),
+    fB: ALL_SHOT_KEYS.reduce((t,sh)=>t+(s['fB_'+sh]||0),0),
+    pA: s.pA || 0,
+    pB: s.pB || 0,
+  };
+}
+
+
+function renderStatsViewSwitch() {
+  const wrap = document.getElementById('statsViewSwitch');
+  if (!wrap) return;
+  const finishedSets = setSnapshots.length;
+  const showCurrent = !matchOver;
+  const totalChips = finishedSets + (showCurrent ? 1 : 0);
+
+  let html = `<button class="sv-chip${statsViewMode==='total'?' active':''}" onclick="setStatsView('total')">Total match</button>`;
+  for (let i = 1; i <= totalChips; i++) {
+    const isCurrent = i === finishedSets + 1 && showCurrent;
+    html += `<button class="sv-chip${statsViewMode==='set'&&statsViewSetIdx===i?' active':''}" onclick="setStatsView('set',${i})">Set ${i}${isCurrent?' (en cours)':''}</button>`;
+  }
+  wrap.innerHTML = html;
+}
+
+function setStatsView(mode, idx) {
+  statsViewMode = mode;
+  if (mode === 'set') statsViewSetIdx = idx;
+  renderStatsViewSwitch();
+  renderStats();
+}
+
+// ── PARTAGE EN DIRECT ────────────────────────────────────────────────────
+// Un simple lien de lecture seule : on pousse régulièrement l'état du match
+// vers le Worker (qui le stocke temporairement), et quiconque a le lien peut
+// le consulter via /live?code=xxxxxx sans pouvoir interagir avec le match.
+let liveShareCode = null;
+let liveSocket = null;
+let liveSharePushTimer = null;
+let livePendingPayload = null; 
+function buildLiveState() {
+  const agg = aggregateStats(stats);
+  return {
+    kind: 'shots',
+    nameA, nameB,
+    teamLabelA, teamLabelB,
+    s1, s2, g1, g2, p1, p2,
+    inTiebreak, inSuperTiebreak, matchOver, matchStarted,
+    winner: matchOver ? (s1 > s2 ? nameA : nameB) : null,
+    setHistory,
+    stats: agg,
+  };
+}
+
+
+// Anti-rebond léger : purement pour regrouper plusieurs mises à jour d'état
+// survenant dans le même instant (ex: un point qui termine aussi le jeu et
+// le set), pas pour économiser un quota — avec les WebSockets, le coût d'un
+// message est négligeable.
+let liveSharePushDebounceTimer = null;
+
+// ── SAVE STATE ────────────────────────────────────────────────────────────────
+function saveState() {
+  history.push({
+    p1,p2,g1,g2,s1,s2,inTiebreak,inSuperTiebreak,matchGameCount,setHistory: JSON.parse(JSON.stringify(setHistory)),
+    stats: JSON.parse(JSON.stringify(stats)),
+    setSnapshots: JSON.parse(JSON.stringify(setSnapshots)),
+    pill: document.getElementById('setPill').innerText,
+    status: document.getElementById('statusLabel').innerText
+  });
+}
+
+
+ let pendingShot = null;
+function scorePoint(player, type) {
+  if (matchOver) return;
+  saveState();
+
+  const shot = pendingShot || 'service_1';
+  pendingShot = null;
+
+  if (player === 1) {
+    stats.pA++;
+    if (type === 'winner') stats['wA_'+shot]++; else stats['fB_'+shot]++;
+  } else {
+    stats.pB++;
+    if (type === 'winner') stats['wB_'+shot]++; else stats['fA_'+shot]++;
+  }
+  const playerNumForLog = pendingPlayerNum;
+  if (pendingPlayerNum) {
+    if (type === 'winner') stats['w'+pendingPlayerNum+'_'+shot]++;
+    else stats['f'+pendingPlayerNum+'_'+shot]++;
+    pendingPlayerNum = null;
+  }
+
+  const teamName = player === 1 ? nameA : nameB;
+  const scoreLabel = scoreSnapshot(player);
+  logPoint(teamName, type, shot, playerNumForLog, scoreLabel);
+
+  advancePoint(player);
+}
+
+
+// Raccourci pour rejoindre un match déjà à 1 set partout : place directement
+// le score sur 1-1 et démarre le Super Tie-Break, sans avoir à rejouer les
+// jeux/points des 2 sets précédents un par un.
+function jumpToSuperTiebreak() {
+  if (matchOver) return;
+  if (!confirm(t('confirm_jump_super_tb'))) return;
+  saveState();
+  s1 = 1; s2 = 1;
+  g1 = 0; g2 = 0; p1 = 0; p2 = 0;
+  inTiebreak = false; inSuperTiebreak = true;
+  document.getElementById('setPill').textContent = t('status_super_tb');
+  document.getElementById('statusLabel').textContent = t('status_super_tb_target');
+  logEvent('', '⏩ Passage direct au Super Tie-Break (1 set partout)');
+  updateDisplay();
+}
+
+function winGame(player) {
+  const wasTiebreak = inTiebreak;
+  p1=0; p2=0; inTiebreak=false;
+  if (player === 1) g1++; else g2++;
+  logEvent(player===1 ? nameA : nameB, t('log_wins_game', {score: g1+'-'+g2}));
+
+  matchGameCount++;
+  if (matchGameCount === 1 && firstServingTeam && !matchOver) {
+    const otherKnown = firstServingTeam === 'A' ? serverTeamBFirst : serverTeamAFirst;
+    if (!otherKnown) askSecondTeamServer();
+  }
+
+  if (wasTiebreak) { winSet(player); return; }
+  const maxG = Math.max(g1,g2), minG = Math.min(g1,g2);
+  if (maxG >= 6 && maxG - minG >= 2) { winSet(player); return; }
+
+  if (g1 === 6 && g2 === 6) {
+    if (s1 === 1 && s2 === 1) {
+      inSuperTiebreak=true; p1=0; p2=0;
+      document.getElementById('setPill').textContent = t('status_super_tb');
+      document.getElementById('statusLabel').textContent = t('status_super_tb_short');
+    } else {
+      inTiebreak=true; p1=0; p2=0;
+      document.getElementById('setPill').textContent = t('status_tb');
+      document.getElementById('statusLabel').textContent = t('status_tb_short');
+    }
+  }
+  updateDisplay();
+}
+
+// ── SERVICE : calcul du serveur actuel ───────────────────────────────────
+// Index de tour de service continu depuis le début du match : +1 à chaque
+// jeu normal terminé, et +1 tous les 2 points pendant un tie-break/super
+// tie-break (le tout premier point d'un tie-break ne compte qu'à lui seul,
+// comme au vrai tennis). Le reste (mod 4) alterne entre l'équipe qui sert en
+// premier (firstServingTeam) et l'autre, chacune alternant ses 2 joueurs à
+// chaque fois que c'est son tour.
+function computeCurrentServer() {
+  if (!firstServingTeam) return null;
+
+  let tiebreakOffset = 0;
+  if (inTiebreak || inSuperTiebreak) {
+    const played = p1 + p2;
+    tiebreakOffset = played === 0 ? 0 : 1 + Math.floor((played - 1) / 2);
+  }
+
+  const turnIndex = matchGameCount + tiebreakOffset + serverManualAdjustment;
+  const residue = ((turnIndex % 4) + 4) % 4;
+
+  const secondTeam = firstServingTeam === 'A' ? 'B' : 'A';
+  const team = (residue % 2 === 0) ? firstServingTeam : secondTeam;
+  const withinTeamTurn = Math.floor(residue / 2) % 2;
+
+  const secondA = serverTeamAFirst === 'j1' ? 'j2' : (serverTeamAFirst === 'j2' ? 'j1' : null);
+  const secondB = serverTeamBFirst === 'j3' ? 'j4' : (serverTeamBFirst === 'j4' ? 'j3' : null);
+
+  if (team === 'A') {
+    if (!serverTeamAFirst) return { team: 'A', key: null };
+    return { team: 'A', key: withinTeamTurn === 0 ? serverTeamAFirst : secondA };
+  }
+  if (!serverTeamBFirst) return { team: 'B', key: null };
+  return { team: 'B', key: withinTeamTurn === 0 ? serverTeamBFirst : secondB };
+}
+
+
+function askInitialServer() {
+  const modal = document.getElementById('serverModal');
+  const title = document.getElementById('serverModalTitle');
+  const btnsWrap = document.getElementById('serverModalBtns');
+  if (!modal) return;
+  title.textContent = t('who_serves_first');
+  btnsWrap.innerHTML = '';
+  // On ne demande QUE le 1er serveur de l'équipe qui commence : on ne sait
+  // pas toujours à l'avance qui servira côté adverse. La question "en face"
+  // n'arrive donc que juste avant le 2e jeu (voir winGame) — ou plus tôt si
+  // "Changer" en a besoin avant ça.
+  buildServerTeamGroup(btnsWrap, 'A', ['j1','j2'], (team, key) => {
+    firstServingTeam = team; serverTeamAFirst = key;
+    modal.classList.remove('show');
+    updateServerBadge(); saveProgress();
+  });
+  buildServerTeamGroup(btnsWrap, 'B', ['j3','j4'], (team, key) => {
+    firstServingTeam = team; serverTeamBFirst = key;
+    modal.classList.remove('show');
+    updateServerBadge(); saveProgress();
+  });
+  modal.classList.add('show');
+}
+
+function askSecondTeamServer() {
+  const team = firstServingTeam === 'A' ? 'B' : 'A';
+  const modal = document.getElementById('serverModal');
+  const title = document.getElementById('serverModalTitle');
+  const btnsWrap = document.getElementById('serverModalBtns');
+  if (!modal) return;
+  title.textContent = t('who_serves_first_other');
+  btnsWrap.innerHTML = '';
+  buildServerTeamGroup(btnsWrap, team, team === 'A' ? ['j1','j2'] : ['j3','j4'], (t, key) => {
+    if (t === 'A') serverTeamAFirst = key; else serverTeamBFirst = key;
+    modal.classList.remove('show');
+    if (pendingCycleAdjustment !== null) {
+      serverManualAdjustment = pendingCycleAdjustment;
+      pendingCycleAdjustment = null;
+    }
+    updateServerBadge(); saveProgress();
+  });
+  modal.classList.add('show');
+}
+
+
+function winSet(player, scoreOverride){
+  const wasSuperTiebreak = inSuperTiebreak;
+  setHistory.push(scoreOverride || {a:g1,b:g2});
+  setSnapshots.push(JSON.parse(JSON.stringify(stats)));
+  p1=0; p2=0; g1=0; g2=0; 
+  inTiebreak=false; 
+  inSuperTiebreak=false;
+
+  if(player===1) s1++; else s2++;
+  if (wasSuperTiebreak) {
+    logEvent(player===1?nameA:nameB,t('log_wins_supertb_match', {score: scoreOverride.a+"-"+scoreOverride.b}));
+  } else {
+    logEvent(player===1?nameA:nameB,t('log_wins_set', {score: s1+"-"+s2}));
+  }
+
+  // Si une équipe a 2 sets, elle gagne le match
+  if(s1===2 || s2===2){
+    winMatch(player); 
+    return;
+  }
+
+  // SI ON EST À 1-1 : On active immédiatement le Super Tie-Break pour le 3ème set
+  if(s1===1 && s2===1){
+    inSuperTiebreak = true;
+    document.getElementById('setPill').textContent = t('status_super_tb');
+    document.getElementById('statusLabel').textContent = t('status_super_tb_target');
+    logEvent("", t('log_super_tb_start3'));
+  } else {
+    // Passage au set 2 normal
+    document.getElementById('setPill').textContent = "Set "+(s1+s2+1);
+    document.getElementById('statusLabel').textContent = t('status_playing');
+  }
+  
+  updateDisplay();
+}
+
+function winMatch(player) {
+  matchOver = true;
+  if(timerRunning) timerToggle();
+  const winner = player === 1 ? nameA : nameB;
+  document.getElementById('winnerName').textContent = winner;
+  document.getElementById('winnerScore').textContent = t('winner_score_line', {s1, s2, duration: formatDuration(timerSeconds)});
+  
+  const _totWA = ALL_SHOT_KEYS.reduce((s,sh)=>s+stats['wA_'+sh],0);
+  const _totWB = ALL_SHOT_KEYS.reduce((s,sh)=>s+stats['wB_'+sh],0);
+  const _totFA = ALL_SHOT_KEYS.reduce((s,sh)=>s+stats['fA_'+sh],0);
+  const _totFB = ALL_SHOT_KEYS.reduce((s,sh)=>s+stats['fB_'+sh],0);
+  
+  document.getElementById('ws-wA').textContent = _totWA;
+  document.getElementById('ws-wB').textContent = _totWB;
+  document.getElementById('ws-fA').textContent = _totFA;
+  document.getElementById('ws-fB').textContent = _totFB;
+  document.getElementById('winnerOverlay').classList.add('show');
+  logEvent(winner, t('log_match_winner'));
+  saveMatchToHistory(winner, _totWA, _totWB, _totFA, _totFB);
+  clearProgress();
+  updateDisplay();
+}
+
+// ── SAUVEGARDE DE L'HISTORIQUE (localStorage) ────────────────────────────────
+function saveMatchToHistory(winner, totWA, totWB, totFA, totFB) {
+  const record = {
+    id: Date.now(),
+    date: new Date().toISOString(),
+    page: 'Savancee',
+    matchName, tournament: tournamentRef,
+    nameA, nameB,
+    winner,
+    sets: s1 + '-' + s2,
+    setDetail: setHistory.map(sh => sh.a + '/' + sh.b).join('  '),
+    setHistory: JSON.parse(JSON.stringify(setHistory)),
+    matchLog: JSON.parse(JSON.stringify(matchLog)),
+    players: JSON.parse(JSON.stringify(players)),
+    mode: statsMode,
+    teamLabelA, teamLabelB,
+    duration: formatDuration(timerSeconds),
+    stats: { wA: totWA, wB: totWB, fA: totFA, fB: totFB, pA: stats.pA, pB: stats.pB },
+    // Données complètes (détail par coup/joueur) : nécessaires pour régénérer,
+    // depuis l'historique, le même PDF détaillé que celui téléchargeable en direct.
+    statsFull: JSON.parse(JSON.stringify(stats)),
+    setSnapshotsFull: JSON.parse(JSON.stringify(setSnapshots)),
+    setSnapshots: setSnapshots.map(sn => aggregateStats(sn))
+  };
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem('beachstats_history')) || []; } catch(e) { hist = []; }
+  hist.push(record);
+
+  // Le stockage local du navigateur est limité (souvent 5-10 Mo). Les données
+  // complètes (statsFull/setSnapshotsFull) rendent chaque match assez lourd,
+  // surtout en mode Pro : si l'espace vient à manquer, on ne doit JAMAIS
+  // perdre le match silencieusement. On retente en 3 niveaux, du plus complet
+  // au plus léger, avant d'avertir clairement en dernier recours.
+  const trySaveHistory = (arr) => {
+    try { localStorage.setItem('beachstats_history', JSON.stringify(arr)); return true; }
+    catch(e) { return false; }
+  };
+
+  if (trySaveHistory(hist)) return;
+
+  // Niveau 2 : on retire le détail complet de CE match (le PDF régénéré
+  // depuis l'historique sera alors la version simple, mais le match reste).
+  const last = hist[hist.length - 1];
+  delete last.statsFull;
+  delete last.setSnapshotsFull;
+  if (trySaveHistory(hist)) {
+    console.warn('Stockage presque plein : match sauvegardé en version allégée (sans détail complet).');
+    return;
+  }
+
+  // Niveau 3 : on libère de la place en retirant le détail complet des plus
+  // anciens matchs (du plus vieux au plus récent), un par un.
+  for (let i = 0; i < hist.length - 1; i++) {
+    if (hist[i].statsFull || hist[i].setSnapshotsFull) {
+      delete hist[i].statsFull;
+      delete hist[i].setSnapshotsFull;
+      if (trySaveHistory(hist)) {
+        console.warn("Stockage plein : détail complet retiré d'anciens matchs pour faire de la place.");
+        return;
+      }
+    }
+  }
+
+  // Rien n'a fonctionné : le match n'a vraiment pas pu être sauvegardé.
+  // On prévient clairement plutôt que de le perdre en silence.
+  alert("Ton match n'a pas pu être sauvegardé : la mémoire de stockage de ton navigateur est pleine.\n\nVa dans l'Historique et utilise « Exporter » pour sauvegarder tes matchs dans un fichier, puis « Tout effacer » pour libérer de la place.");
+}
+
+
+function updateDisplay() {
+  saveProgress();
+  if (liveShareCode) pushLiveState();
+  updateServerBadge();
+  let ptA, ptB;
+  if (inSuperTiebreak || inTiebreak) {
+    ptA=p1; ptB=p2;
+  } else {
+    ptA=TP[p1]||'0'; ptB=TP[p2]||'0';
+    if (p1===3 && p2===3) { ptA='40'; ptB='40'; }
+  }
+  document.getElementById('ptA').textContent = ptA;
+  document.getElementById('ptB').textContent = ptB;
+  for(let i=1;i<=3;i++){
+    const cellA=document.getElementById('setA'+i);
+    const cellB=document.getElementById('setB'+i);
+    if(i-1 < setHistory.length){
+      const sh=setHistory[i-1];
+      cellA.textContent=sh.a; cellB.textContent=sh.b;
+      cellA.className='cell set-score '+(sh.a>sh.b?'won':'');
+      cellB.className='cell set-score '+(sh.b>sh.a?'won':'');
+    } else if(i-1 === setHistory.length){
+      cellA.textContent=g1; cellB.textContent=g2;
+      cellA.className='cell set-score active';
+      cellB.className='cell set-score active';
+    } else {
+      cellA.textContent='—'; cellB.textContent='—';
+      cellA.className='cell set-score'; cellB.className='cell set-score';
+    }
+  }
+  renderStatsViewSwitch();
+  renderStats();
+}
+
+function logPoint(winnerTeam, type, shot, playerNum, scoreLabel) {
+  const isA = winnerTeam === nameA;
+  const time = new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  const label = (type === 'winner' ? '🎯 ' : '💥 ') + SHOT_LBL[shot];
+  const dotClass = type === 'winner' ? (isA ? 'dot-a' : 'dot-b') : (isA ? 'dot-b' : 'dot-a');
+  const playerNames = { 1: players.j1, 2: players.j2, 3: players.j3, 4: players.j4 };
+  const displayTeam = playerNum
+    ? playerNames[playerNum]
+    : (type === 'winner' ? winnerTeam : (isA ? nameB : nameA));
+
+  const entry = {team: displayTeam, type, shot, time, msg: label, score: scoreLabel};
+  const className = 'log-entry ' + dotClass;
+  const html = `<span class="dot"></span><span>${time} — <strong>${escapeHtml(displayTeam)}</strong> <span style="color:var(--gold);font-family:Barlow Condensed,sans-serif;font-weight:700">${scoreLabel}</span></span><span class="log-tag ${type}">${label}</span>`;
+  entry._dom = {className, html};
+  matchLog.unshift(entry);
+  const list = document.getElementById('logList');
+  const div = document.createElement('div');
+  div.className = className;
+  div.innerHTML = html;
+  list.prepend(div);
+}
+
+
+// ── SAUVEGARDE DU MATCH EN COURS (protège d'un rafraîchissement accidentel) ──
+const PROGRESS_KEY = 'beachstats_inprogress_avancees';
+
+function saveProgress() {
+  if (matchOver) { clearProgress(); return; }
+  const snapshot = {
+    p1, p2, g1, g2, s1, s2, setHistory, inTiebreak, inSuperTiebreak, matchOver,
+    stats, setSnapshots, history, matchLog, timerSeconds, matchStarted,
+    teamLabelA, teamLabelB,
+    firstServingTeam, serverTeamAFirst, serverTeamBFirst, matchGameCount, serverManualAdjustment,
+    players, statsMode,
+    liveShareCode,
+    nameA, nameB, matchName, tournamentRef, savedAt: Date.now(),
+  };
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(snapshot)); } catch(e) {}
+}
+
+
+function applyProgress(snap) {
+  if (snap.matchName !== undefined) matchName = snap.matchName || '';
+  if (snap.tournamentRef !== undefined) tournamentRef = snap.tournamentRef || null;
+  syncMatchNameInput();
+  p1=snap.p1; p2=snap.p2; g1=snap.g1; g2=snap.g2; s1=snap.s1; s2=snap.s2;
+  setHistory = snap.setHistory || [];
+  inTiebreak = snap.inTiebreak; inSuperTiebreak = snap.inSuperTiebreak; matchOver = snap.matchOver;
+  stats = snap.stats || stats;
+  setSnapshots = snap.setSnapshots || [];
+  history = snap.history || [];
+  matchLog = snap.matchLog || [];
+  timerSeconds = snap.timerSeconds || 0;
+  matchStarted = snap.matchStarted !== undefined ? snap.matchStarted : true;
+  teamLabelA = snap.teamLabelA || ''; teamLabelB = snap.teamLabelB || '';
+  firstServingTeam = snap.firstServingTeam || null;
+  serverTeamAFirst = snap.serverTeamAFirst || null;
+  serverTeamBFirst = snap.serverTeamBFirst || null;
+  matchGameCount = snap.matchGameCount || 0;
+  serverManualAdjustment = snap.serverManualAdjustment || 0;
+  document.getElementById('teamLabelA').value = teamLabelA;
+  document.getElementById('teamLabelB').value = teamLabelB;
+  document.getElementById('setPill').textContent = !matchStarted ? t('status_warmup') : (inSuperTiebreak ? t('status_super_tb') : 'Set '+(s1+s2+1));
+  document.getElementById('statusLabel').textContent = matchOver ? t('status_over') : t('status_playing');
+  rebuildLog();
+  const m = String(Math.floor(timerSeconds / 60)).padStart(2,'0');
+  const s = String(timerSeconds % 60).padStart(2,'0');
+  document.getElementById('timerDisplay').textContent = m + ':' + s;
+  if (snap.liveShareCode) {
+    liveShareCode = snap.liveShareCode;
+    document.getElementById('liveShareBtn')?.classList.add('active');
+    connectLiveSocket();
+    pushLiveState();
+    liveSharePushTimer = setInterval(pushLiveState, 45000);
+  }
+  updateDisplay();
+}
+
+
+function discardResume() {
+  clearProgress();
+  document.getElementById('resumeOverlay').classList.remove('show');
+  updateDisplay();
+  logEvent('', t('log_match_created_simple'));
+}
+
+
+function resetMatch() {
+  if (!confirm(t('confirm_reset'))) return;
+  const _wasOver = matchOver;
+  clearProgress();
+  if (_wasOver) { tournamentRef = null; matchName = ''; syncMatchNameInput(); }
+  p1=0;p2=0;g1=0;g2=0;s1=0;s2=0;
+  inTiebreak=false;inSuperTiebreak=false;matchOver=false;
+  setHistory=[]; timerReset(); stats=emptyStats();
+  setSnapshots=[]; statsViewMode='total'; statsViewSetIdx=1;
+  history=[]; matchLog=[];
+  matchStarted=false;
+  firstServingTeam=null; serverTeamAFirst=null; serverTeamBFirst=null; matchGameCount=0; serverManualAdjustment=0;
+  teamLabelA=''; teamLabelB='';
+  document.getElementById('teamLabelA').value='';
+  document.getElementById('teamLabelB').value='';
+  document.getElementById('setPill').textContent=t('status_warmup');
+  document.getElementById('logList').innerHTML='';
+  document.getElementById('winnerOverlay').classList.remove('show');
+  updateDisplay();
+  logEvent('', t('log_match_created_simple'));
+}
+
+// ── SHOT MODAL (MIS À JOUR) ──────────────────────────────────────────────────
+let pendingPlayer = null;
+let pendingType = null;
+let pendingPlayerNum = null;
+
+// Variantes disponibles à l'étape 2, par coup côté (CD/REV non pertinents pour le bras roulé)
+const SIDED_VARIANTS = {
+  splus1: ['amorti', 'rush', 'lob', 'smash'],
+  retour: ['cd', 'rev'],
+  amorti: ['cd', 'rev'],
+  lob: ['cd', 'rev', 'rainbow'],
+  rush: ['cd', 'rev', 'rainbow'],
+  defense: ['cd', 'rev'],
+  roule: ['amorti', 'lob']
+};
+const VARIANT_LBL = { cd: 'CD', rev: 'REV', rainbow: 'Rainbow', amorti: 'Amorti', lob: 'Lob', rush: 'Rush', smash: 'Smash' };
+const SIDED_SHOTS = Object.keys(SIDED_VARIANTS); // coups qui ont une étape de sélection supplémentaire
+
+// Détermine quels coups sont disponibles selon qui agit (serveur, partenaire
+// du serveur, ou receveur) : le serveur peut faire Service et S+1 mais pas
+// Retour ; son partenaire peut faire S+1 mais ni Service ni Retour ; les
+// deux joueurs de l'équipe qui reçoit ne peuvent faire que Retour. Important :
+// "pendingPlayer" désigne qui GAGNE le point (convention du score), pas
+// forcément qui a réellement joué le coup — pour une faute, c'est l'inverse
+// (le bouton "Faute directe" de l'équipe A appelle openShotModal(2,'faute',...),
+// puisque c'est A qui gagne le point suite à la faute de B).
+function getAllowedBaseShots() {
+  const server = computeCurrentServer();
+  if (!server || !server.key) return BASE_SHOTS;
+
+  let actingTeam;
+  if (pendingPlayerNum) {
+    actingTeam = (pendingPlayerNum === 1 || pendingPlayerNum === 2) ? 'A' : 'B';
+  } else {
+    const pendingTeam = pendingPlayer === 1 ? 'A' : 'B';
+    actingTeam = pendingType === 'winner' ? pendingTeam : (pendingTeam === 'A' ? 'B' : 'A');
+  }
+  const isServingTeam = actingTeam === server.team;
+
+  if (pendingPlayerNum) {
+    const isServer = ('j' + pendingPlayerNum) === server.key;
+    if (isServer) return BASE_SHOTS.filter(s => s !== 'retour');
+    if (isServingTeam) return BASE_SHOTS.filter(s => s !== 'service' && s !== 'retour');
+    return BASE_SHOTS.filter(s => s !== 'service' && s !== 'splus1');
+  }
+
+  // Mode équipe : pas de distinction serveur / partenaire au sein de l'équipe.
+  return isServingTeam
+    ? BASE_SHOTS.filter(s => s !== 'retour')
+    : BASE_SHOTS.filter(s => s !== 'service' && s !== 'splus1');
+}
+
+function openShotModal(player, type, playerNum) {
+  if (matchOver) return;
+  ensureTimerRunning();
+
+  // Tant qu'on ne sait pas qui sert, on affiche la question et on bloque —
+  // pas d'ouverture du choix du type de coup tant qu'elle n'est pas répondue.
+  const pending = serverQuestionNeeded();
+  if (pending === 'initial') { askInitialServer(); return; }
+  if (pending === 'second') { askSecondTeamServer(); return; }
+
+  pendingPlayer = player;
+  pendingType = type;
+  pendingPlayerNum = playerNum || null;
+  
+  const isWinner = type === 'winner';
+  const teamName = player === 1 ? nameA : nameB;
+  const actionTeam = isWinner ? teamName : (player === 1 ? nameB : nameA);
+  const playerNames = { 1: players.j1, 2: players.j2, 3: players.j3, 4: players.j4 };
+  const displayName = playerNum ? playerNames[playerNum] : actionTeam;
+
+  document.getElementById('modalContext').innerHTML = `<span>${isWinner ? t('modal_winner_by') : t('modal_fault_by')}</span>${escapeHtml(displayName)}`;
+  
+  renderShotCategories();
+  document.getElementById('shotModal').classList.add('show');
+}
+
+// ── ÉTAPE 1 : grandes catégories ─────────────────────────────────────────────
+function renderShotCategories() {
+  const grid = document.getElementById('shotGrid');
+  grid.innerHTML = '';
+  
+  getAllowedBaseShots().forEach(s => {
+    const group = document.createElement('div');
+    group.className = 'shot-group';
+    group.innerHTML = `<button class="shot-btn type-${pendingType}" onclick="selectShotCategory('${s}')">
+      <span class="s-ico">${SHOT_ICO[s]}</span>${SHOT_LBL[s]}
+    </button>`;
+    grid.appendChild(group);
+  });
+}
+
+// ── ÉTAPE 2 : choix du côté (uniquement pour les coups qui en ont un) ───────
+const SERVICE_ZONES = ['1', '2', '3', '4', '5'];
+
+function selectShotCategory(s) {
+  if (s === 'service') {
+    const btns = SERVICE_ZONES.map(z =>
+      `<button class="shot-btn type-${pendingType}" onclick="confirmShot('service_${z}')">Zone ${z}</button>`
+    ).join('');
+    const grid = document.getElementById('shotGrid');
+    grid.innerHTML = `
+      <button class="shot-back" onclick="renderShotCategories()">← Retour</button>
+      <div class="shot-group" style="grid-column:1 / -1">
+        <div class="shot-group-title">${SHOT_ICO[s]} ${SHOT_LBL[s]}</div>
+        <div class="shot-sub-row">${btns}</div>
+      </div>`;
+    return;
+  }
+
+  if (!SIDED_SHOTS.includes(s)) { confirmShot(s); return; }
+  
+  const variants = SIDED_VARIANTS[s];
+  const grid = document.getElementById('shotGrid');
+  grid.innerHTML = `
+    <button class="shot-back" onclick="renderShotCategories()">← Retour</button>
+    <div class="shot-group" style="grid-column:1 / -1">
+      <div class="shot-group-title">${SHOT_ICO[s]} ${SHOT_LBL[s]}</div>
+      <div class="shot-sub-row">
+        ${variants.map(v => `<button class="shot-btn type-${pendingType}" onclick="confirmShot('${s}_${v}')">${VARIANT_LBL[v]}</button>`).join('')}
+      </div>
+    </div>`;
+}
+
+function closeShotModal() {
+  document.getElementById('shotModal').classList.remove('show');
+}
+
+function confirmShot(shotKey) {
+  pendingShot = shotKey;
+  closeShotModal();
+  scorePoint(pendingPlayer, pendingType);
+}
+
+// ── RENDER STATS (MIS À JOUR) ────────────────────────────────────────────────
+function renderStats() {
+  if (statsMode === 'joueur') { renderStatsParJoueur(); return; }
+
+  const el = document.getElementById('statsContent');
+  const ds = getDisplayStats();
+
+  const totWA = ALL_SHOT_KEYS.reduce((s,sh)=>s+(ds['wA_'+sh]||0),0);
+  const totWB = ALL_SHOT_KEYS.reduce((s,sh)=>s+(ds['wB_'+sh]||0),0);
+  const totFA = ALL_SHOT_KEYS.reduce((s,sh)=>s+(ds['fA_'+sh]||0),0);
+  const totFB = ALL_SHOT_KEYS.reduce((s,sh)=>s+(ds['fB_'+sh]||0),0);
+
+  // Même présentation que le mode "Stats de base" : gros chiffres + barre
+  // pleine largeur, pour rester lisible même avec le détail par coup.
+  const statRow = (a, b, label) => {
+    const t = a + b || 1;
+    const pctA = Math.round(a / t * 100);
+    return `
+      <div class="stat-row">
+        <div class="stat-val a">${a}</div>
+        <div class="stat-name">${label}</div>
+        <div class="stat-val b">${b}</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-bar-wrap"><div class="stat-bar-a" style="width:${pctA}%"></div><div class="stat-bar-b" style="width:${100-pctA}%"></div></div>
+      </div>`;
+  };
+
+  let html = '';
+  html += statRow(totWA, totWB, t('stat_winning_shots'));
+  html += statRow(totFA, totFB, t('stat_faults2'));
+  html += statRow(ds.pA||0, ds.pB||0, t('stat_points_won2'));
+
+  const winnerRows = ALL_SHOT_KEYS.filter(s => (ds['wA_'+s]||0) > 0 || (ds['wB_'+s]||0) > 0);
+  if (winnerRows.length) {
+    html += `<div class="stats-title" style="margin-top:1.3rem">${t('detail_winners')}</div>`;
+    winnerRows.forEach(s => { html += statRow(ds['wA_'+s]||0, ds['wB_'+s]||0, SHOT_LBL[s]); });
+  }
+
+  const fauteRows = ALL_SHOT_KEYS.filter(s => (ds['fA_'+s]||0) > 0 || (ds['fB_'+s]||0) > 0);
+  if (fauteRows.length) {
+    html += `<div class="stats-title" style="margin-top:1.3rem">${t('detail_faults')}</div>`;
+    fauteRows.forEach(s => { html += statRow(ds['fA_'+s]||0, ds['fB_'+s]||0, SHOT_LBL[s]); });
+  }
+
+  el.innerHTML = html;
+}
+
+function renderStatsParJoueur() {
+  const el = document.getElementById('statsContent');
+  const ds = getDisplayStats();
+
+  // [nom, clé equipe A ou B, couleur CSS]
+  const playerDefs = [
+    { name: players.j1, team: 'A', cls: 'var(--blue)', num: 1 },
+    { name: players.j2, team: 'A', cls: 'var(--blue)', num: 2 },
+    { name: players.j3, team: 'B', cls: 'var(--orange)', num: 3 },
+    { name: players.j4, team: 'B', cls: 'var(--orange)', num: 4 },
+  ];
+
+  // Détail par type de coup pour un joueur, dans le même style "gros chiffre"
+  // que le reste (plus lisible qu'un mini-tableau compact).
+  const buildPlayerDetail = (p, type) => {
+    const tp = type === 'winner' ? 'w' : 'f';
+    const key = tp + p.num + '_';
+    const rows = ALL_SHOT_KEYS.filter(sh => (ds[key + sh] || 0) > 0);
+    if (!rows.length) return '';
+
+    let html = `<div style="margin-top:.6rem">
+      <div class="stat-name" style="text-align:left;color:${p.cls};margin-bottom:.4rem">${escapeHtml(p.name)}</div>`;
+    rows.forEach(sh => {
+      const v = ds[key + sh] || 0;
+      const maxV = Math.max(1, ...[1,2,3,4].map(n => ds[tp+n+'_'+sh] || 0));
+      const pct = Math.round(v / maxV * 100);
+      html += `
+        <div class="stat-row" style="grid-template-columns:1fr auto;margin-bottom:.35rem">
+          <div class="stat-name" style="text-align:left">${SHOT_LBL[sh]}</div>
+          <div class="stat-val" style="color:${p.cls};font-size:18px">${v}</div>
+        </div>
+        <div class="stat-row" style="margin-bottom:.35rem">
+          <div class="stat-bar-wrap"><div style="width:${pct}%;background:${p.cls};transition:width .4s"></div></div>
+        </div>`;
+    });
+    html += `</div>`;
+    return html;
+  };
+
+  const totWA = ALL_SHOT_KEYS.reduce((s,sh)=>s+(ds['wA_'+sh]||0),0);
+  const totWB = ALL_SHOT_KEYS.reduce((s,sh)=>s+(ds['wB_'+sh]||0),0);
+  const totFA = ALL_SHOT_KEYS.reduce((s,sh)=>s+(ds['fA_'+sh]||0),0);
+  const totFB = ALL_SHOT_KEYS.reduce((s,sh)=>s+(ds['fB_'+sh]||0),0);
+
+  const statRow = (a, b, label) => {
+    const t = a + b || 1;
+    const pctA = Math.round(a / t * 100);
+    return `
+      <div class="stat-row">
+        <div class="stat-val a">${a}</div>
+        <div class="stat-name">${label}</div>
+        <div class="stat-val b">${b}</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-bar-wrap"><div class="stat-bar-a" style="width:${pctA}%"></div><div class="stat-bar-b" style="width:${100-pctA}%"></div></div>
+      </div>`;
+  };
+
+  let html = statRow(totWA, totWB, t('stat_winning_shots')) + statRow(totFA, totFB, t('stat_faults2')) + statRow(ds.pA||0, ds.pB||0, t('stat_points_won2'));
+
+  // Récap rapide par joueur — même présentation que le mode "Stats de base".
+  html += `<div class="stat-row" style="grid-template-columns:1fr 60px 60px;margin-top:1.2rem;margin-bottom:8px;border-bottom:1px solid var(--border);padding-bottom:5px">
+    <div class="stat-name" style="text-align:left">${t('stats_player_header')}</div>
+    <div class="stat-name">W</div>
+    <div class="stat-name">F</div>
+  </div>`;
+  playerDefs.forEach(p => {
+    const w = ALL_SHOT_KEYS.reduce((s,sh)=>s+(ds['w'+p.num+'_'+sh]||0),0);
+    const f = ALL_SHOT_KEYS.reduce((s,sh)=>s+(ds['f'+p.num+'_'+sh]||0),0);
+    html += `<div class="stat-row" style="grid-template-columns:1fr 60px 60px;align-items:center">
+      <div class="stat-name" style="text-align:left;color:var(--text);font-size:13px">${escapeHtml(p.name)}</div>
+      <div class="stat-val" style="text-align:center;color:var(--green);font-size:20px">${w}</div>
+      <div class="stat-val" style="text-align:center;color:var(--red);font-size:20px">${f}</div>
+    </div>`;
+  });
+
+  // Détail par type de coup, par joueur
+  const winnerDetail = playerDefs.map(p => buildPlayerDetail(p, 'winner')).join('');
+  if (winnerDetail) {
+    html += `<div class="stats-title" style="margin-top:1.3rem">${t('detail_winners')}</div>${winnerDetail}`;
+  }
+  const fauteDetail = playerDefs.map(p => buildPlayerDetail(p, 'faute')).join('');
+  if (fauteDetail) {
+    html += `<div class="stats-title" style="margin-top:1.3rem">${t('detail_faults')}</div>${fauteDetail}`;
+  }
+
+  el.innerHTML = html;
+}
+
+// ── TIMER ────────────────────────────────────────────────────────────────────
+let timerSeconds = 0, timerInterval = null, timerRunning = false;
+let matchStarted = false; 
+function timerToggle() {
+  if (timerRunning) {
+    clearInterval(timerInterval); timerRunning = false;
+    document.getElementById('timerStartBtn').textContent = t('timer_start');
+    document.getElementById('timerStartBtn').className = 'timer-btn start';
+  } else {
+    timerRunning = true;
+    document.getElementById('timerStartBtn').textContent = t('timer_pause');
+    document.getElementById('timerStartBtn').className = 'timer-btn pause';
+    if (!matchStarted) {
+      matchStarted = true;
+      document.getElementById('setPill').textContent = 'Set 1';
+      logEvent('', t('log_match_started'));
+      if (!firstServingTeam) askInitialServer();
+    }
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2,'0');
+      const s = String(timerSeconds % 60).padStart(2,'0');
+      document.getElementById('timerDisplay').textContent = m + ':' + s;
+    }, 1000);
+  }
+}
+function timerReset() { clearInterval(timerInterval); timerRunning = false; timerSeconds = 0; document.getElementById('timerDisplay').textContent = '00:00'; }
+function formatDuration(secs){
+  const m=Math.floor(secs/60), s=secs%60;
+  return String(m).padStart(2,'0') + 'm ' + String(s).padStart(2,'0') + 's';
+}
+
+
+let _titleFontReady = false;
+
+// Extrait les couleurs ET leur position (%) d'une valeur CSS (dégradé ou
+// couleur unie), pour reconstruire fidèlement un dégradé à N points dans le
+// PDF — plutôt que de se limiter à un simple dégradé à 2 couleurs (début/fin)
+// qui donnerait un aplat plat pour un thème comme Éclat, dont le dégradé
+// commence ET finit en blanc avec des teintes pastel entre les deux.
+function extractColorStopsWithPositions(cssValue) {
+  const re = /(#[0-9a-fA-F]{3,6})(?:\s+(\d+(?:\.\d+)?)%)?/g;
+  const stops = [];
+  let m;
+  while ((m = re.exec(cssValue)) !== null) {
+    stops.push({ color: hexToRgb(m[1]), pos: m[2] !== undefined ? parseFloat(m[2]) : null });
+  }
+  if (!stops.length) return null;
+  const anyPos = stops.some(s => s.pos !== null);
+  if (!anyPos) {
+    stops.forEach((s, i) => { s.pos = stops.length > 1 ? (i / (stops.length - 1)) * 100 : 0; });
+  } else {
+    let lastPos = 0;
+    stops.forEach(s => { if (s.pos === null) s.pos = lastPos; lastPos = s.pos; });
+  }
+  return stops;
+}
+
+
+function readLiveThemeForPDF() {
+  const cs = getComputedStyle(document.documentElement);
+  const readStopsWithPos = (varName, fallbackHex) => {
+    const raw = cs.getPropertyValue(varName);
+    return extractColorStopsWithPositions(raw) || [{ color: hexToRgb(fallbackHex), pos: 0 }];
+  };
+  const readSolid = (varName, fallbackHex) => readStopsWithPos(varName, fallbackHex)[0].color;
+
+  const bgStops = readStopsWithPos('--bg', '#080f1e');
+  const cardStops = readStopsWithPos('--card', '#111e35');
+  const surfaceStops = readStopsWithPos('--surface', '#0d1829');
+  const green = readSolid('--green', '#22c55e');
+  const red = readSolid('--red', '#ef4444');
+
+  return {
+    bg: bgStops[0].color,
+    bgTop: bgStops[0].color,
+    bgBottom: bgStops[bgStops.length - 1].color,
+    bgStops: bgStops,
+    surface: surfaceStops[0].color,
+    card: cardStops[0].color,
+    border: readSolid('--border', '#1e3560'),
+    gold: readSolid('--gold', '#f5c518'),
+    blue: readSolid('--blue', '#3b82f6'),
+    orange: readSolid('--orange', '#f97316'),
+    green: green,
+    greenLight: lightenRgb(green, 0.4),
+    greenDark: darkenRgb(green, 0.32),
+    red: red,
+    redLight: lightenRgb(red, 0.35),
+    redDark: darkenRgb(red, 0.28),
+    text: readSolid('--text', '#e2eaf8'),
+    muted: readSolid('--muted', '#4a6494'),
+  };
+}
+
+function exportPDF() {
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({orientation:'portrait', unit:'mm', format:'a4'});
+  embedTitleFont(doc);
+  const TF = titleFontName();
+  const theme = readLiveThemeForPDF();
+  const W=210, M=20;
+  let y=M;
+
+  const newPage = () => {
+    doc.addPage();
+    fillPageBackground();
+    y = M;
+  };
+
+  const ensureSpace = (needed) => { if (y + needed > 282) newPage(); };
+
+  // Fond en dégradé vertical doux (légèrement plus clair en haut, qui
+  // s'assombrit progressivement vers le bas) plutôt qu'un aplat uni.
+  function luminance(rgb) { return (0.299*rgb[0] + 0.587*rgb[1] + 0.114*rgb[2]) / 255; }
+
+  const _isDarkTheme = luminance(theme.text) > 0.6;
+  const _anchorLum = luminance(theme.bgTop);
+  const _maxLumDelta = 0.22;
+
+  function safeBgColorAt(t) {
+    let [r, g, b] = colorAtStop(theme.bgStops, t);
+    const lum = luminance([r, g, b]);
+    if (_isDarkTheme && lum > _anchorLum + _maxLumDelta) {
+      const amt = Math.min(1, (lum - (_anchorLum + _maxLumDelta)) / Math.max(0.01, 1 - _anchorLum));
+      r = Math.round(r + (theme.bgTop[0]-r)*amt);
+      g = Math.round(g + (theme.bgTop[1]-g)*amt);
+      b = Math.round(b + (theme.bgTop[2]-b)*amt);
+    } else if (!_isDarkTheme && lum < _anchorLum - _maxLumDelta) {
+      const amt = Math.min(1, ((_anchorLum - _maxLumDelta) - lum) / Math.max(0.01, _anchorLum));
+      r = Math.round(r + (theme.bgTop[0]-r)*amt);
+      g = Math.round(g + (theme.bgTop[1]-g)*amt);
+      b = Math.round(b + (theme.bgTop[2]-b)*amt);
+    }
+    return [r, g, b];
+  }
+
+  function fillPageBackground() {
+    const bands = 60;
+    const bandH = 297 / bands;
+    for (let i = 0; i < bands; i++) {
+      const t = (i / (bands - 1)) * 100;
+      const [r, g, b] = safeBgColorAt(t);
+      doc.setFillColor(r, g, b);
+      doc.rect(0, i*bandH, W, bandH+0.3, 'F');
+    }
+  }
+
+  const stripEmoji = (str) => String(str)
+    .replace(/[\u{1F1E6}-\u{1FFFF}\u{2300}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}\uFE0F\u200D]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const sectionTitle = (title, color) => {
+    ensureSpace(18);
+    // Sur fond clair, le fondu se rapproche du blanc plutôt que du noir.
+    const bandW = W - 2*M + 8;
+    const steps = 22;
+    const stepW = bandW / steps;
+    const bgRef = safeBgColorAt((y / 297) * 100);
+    for (let i = 0; i < steps; i++) {
+      const t = i / (steps - 1);
+      const intensity = 0.30 * (1 - t*0.85);
+      const r = Math.round(bgRef[0] + (color[0]-bgRef[0])*intensity);
+      const g = Math.round(bgRef[1] + (color[1]-bgRef[1])*intensity);
+      const b = Math.round(bgRef[2] + (color[2]-bgRef[2])*intensity);
+      doc.setFillColor(r, g, b);
+      doc.rect(M-4 + i*stepW, y-6, stepW+0.3, 12, 'F');
+    }
+    doc.setFillColor(...color);
+    doc.roundedRect(M-4, y-6, 1.8, 12, 0.7, 0.7, 'F');
+    doc.setFont(TF,'bold'); doc.setFontSize(13); doc.setTextColor(...color);
+    doc.text(title, M+2, y+1.8);
+    y += 12;
+  };
+
+  const stripe = (rowY, h) => {
+    doc.setFillColor(...theme.surface);
+    doc.rect(M-2, rowY-4.2, W-2*M+4, h, 'F');
+  };
+
+  fillPageBackground();
+
+  doc.setFont(TF,'bold');
+  doc.setFontSize(30); doc.setTextColor(...theme.gold);
+  doc.text('BEACH TENNIS', W/2, y+9, {align:'center'});
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(11); doc.setTextColor(...theme.muted);
+  doc.text('STATS AVANCÉES', W/2, y+17, {align:'center'});
+  y+=27;
+
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(10); doc.setTextColor(...theme.muted);
+  doc.text((matchName ? matchName + '  -  ' : '') + new Date().toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'}), W/2, y, {align:'center'});
+  y+=10;
+  doc.setDrawColor(...theme.border); doc.line(M,y,W-M,y); y+=10;
+
+  const totWA = ALL_SHOT_KEYS.reduce((s,sh)=>s+stats['wA_'+sh],0);
+  const totWB = ALL_SHOT_KEYS.reduce((s,sh)=>s+stats['wB_'+sh],0);
+  const totFA = ALL_SHOT_KEYS.reduce((s,sh)=>s+stats['fA_'+sh],0);
+  const totFB = ALL_SHOT_KEYS.reduce((s,sh)=>s+stats['fB_'+sh],0);
+
+  ensureSpace(40);
+
+  const winnerIsA = s1 > s2;
+  const winnerName = winnerIsA ? nameA : nameB;
+  const scoreStr = setHistory.map(sh => {
+    const wG = winnerIsA ? sh.a : sh.b;
+    const lG = winnerIsA ? sh.b : sh.a;
+    return wG + '/' + lG;
+  }).join('   -   ');
+
+  doc.setFont(TF,'bold'); doc.setFontSize(22); doc.setTextColor(...theme.gold);
+  doc.text(winnerName, W/2, y, {align:'center'}); y+=9;
+  doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.setTextColor(...theme.text);
+  doc.text(scoreStr || '—', W/2, y, {align:'center'}); y+=8;
+  doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...theme.muted);
+  doc.text('Durée du match : '+formatDuration(timerSeconds), W/2, y, {align:'center'});
+  y+=12;
+
+  [{label: (typeof teamLabelA !== 'undefined' && teamLabelA.trim()) || 'ÉQUIPE A', color:theme.blue, name:nameA, sets:s1, idx:0},
+   {label: (typeof teamLabelB !== 'undefined' && teamLabelB.trim()) || 'ÉQUIPE B', color:theme.orange, name:nameB, sets:s2, idx:1}].forEach(t => {
+    const cardTop = y - 4;
+    doc.setFillColor(...theme.card); doc.roundedRect(M-3, cardTop, W-2*M+6, (setHistory.length? 24:20), 1.5, 1.5, 'F');
+    doc.setDrawColor(...t.color); doc.setLineWidth(0.5);
+    doc.roundedRect(M-3, cardTop, W-2*M+6, (setHistory.length? 24:20), 1.5, 1.5, 'S');
+    doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...t.color);
+    doc.text(t.label.toUpperCase(), M, y);
+    doc.setFont('helvetica','normal'); doc.setFontSize(13); doc.setTextColor(...theme.text);
+    doc.text(t.name, M, y+7);
+    let setStr = setHistory.map((sh,i) => {
+      const sc  = t.idx===0 ? sh.a : sh.b;
+      const opp = t.idx===0 ? sh.b : sh.a;
+      return 'S'+(i+1)+': '+sc+(sc>opp?'*':'');
+    }).join('  ');
+    if (setStr) { doc.setFontSize(9); doc.setTextColor(...theme.muted); doc.text(setStr, M, y+13); }
+    doc.setFont(TF,'bold'); doc.setFontSize(22); doc.setTextColor(...theme.gold);
+    doc.text(t.sets+' set'+(t.sets>1?'s':''), W-M, y+6, {align:'right'});
+    y += setStr ? 26 : 22;
+  });
+  y+=6;
+
+  sectionTitle('POINTS GAGNANTS & FAUTES DIRECTES — PAR ÉQUIPE', theme.gold);
+
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...theme.muted);
+  doc.text('Statistique', M, y);
+  doc.text('Éq.A', W/2, y, {align:'center'});
+  doc.text('Éq.B', W-M, y, {align:'right'});
+  y+=4; doc.setDrawColor(...theme.border); doc.line(M,y,W-M,y); y+=5;
+  [['Points gagnants', totWA, totWB], ['Fautes directes', totFA, totFB], ['Points gagnés', stats.pA, stats.pB]].forEach(r => {
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...theme.text); doc.text(r[0], M, y);
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(...theme.blue);  doc.text(String(r[1]), W/2, y, {align:'center'});
+    doc.setTextColor(...theme.orange); doc.text(String(r[2]), W-M, y, {align:'right'});
+    y+=7;
+  });
+  doc.setDrawColor(...theme.border); doc.line(M,y,W-M,y); y+=10;
+
+  if (setSnapshots.length > 0 || !matchOver) {
+    sectionTitle('DÉTAIL PAR SET', theme.gold);
+
+    // Regroupe les stats d'un diff brut (par coup + zone) en simples totaux
+    // par TYPE de coup (service, smash, bras roulé...), sans entrer dans le
+    // détail des zones/variantes — exactement ce qu'on veut afficher en petit.
+    const shotTypeTotals = (rawDiff, wp, fp) => {
+      return BASE_SHOTS.map(shotKey => {
+        let w = 0, f = 0;
+        ALL_SHOT_KEYS.forEach(k => {
+          if (k === shotKey || k.indexOf(shotKey + '_') === 0) {
+            w += rawDiff[wp+k] || 0;
+            f += rawDiff[fp+k] || 0;
+          }
+        });
+        return { shotKey, w, f };
+      }).filter(x => x.w > 0 || x.f > 0);
+    };
+
+    const playerNamesShort = [players.j1, players.j2, players.j3, players.j4];
+
+    // Entités affichées pour chaque set : 4 joueurs, ou les 2 équipes.
+    const setEntities = statsMode === 'joueur'
+      ? [1,2,3,4].map(n => ({ name: playerNamesShort[n-1], color: n<=2?theme.blue:theme.orange, wp:'w'+n+'_', fp:'f'+n+'_' }))
+      : [ {name:'ÉQUIPE A', color:theme.blue, wp:'wA_', fp:'fA_'}, {name:'ÉQUIPE B', color:theme.orange, wp:'wB_', fp:'fB_'} ];
+
+    const setRow = (label, sh, idx, rawDiff) => {
+      ensureSpace(14);
+      if (idx > 0) { doc.setDrawColor(...theme.border); doc.setLineWidth(0.2); doc.line(M, y-3, W-M, y-3); }
+      doc.setFont(TF,'bold'); doc.setFontSize(11); doc.setTextColor(...theme.gold);
+      doc.text(label + (sh ? ' (' + sh.a + '-' + sh.b + ')' : ''), M, y);
+      y += 8;
+
+      setEntities.forEach(ent => {
+        const totals = shotTypeTotals(rawDiff, ent.wp, ent.fp);
+        const totW = totals.reduce((s,t)=>s+t.w,0);
+        const totF = totals.reduce((s,t)=>s+t.f,0);
+
+        ensureSpace(10);
+        doc.setFont(TF,'bold'); doc.setFontSize(11); doc.setTextColor(...ent.color);
+        doc.text(stripEmoji(ent.name) + '  —  Winners : ' + totW + '   Fautes : ' + totF, M+2, y);
+        y += 5.5;
+
+        doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(...theme.muted);
+        const line = totals.length
+          ? totals.map(t => SHOT_BASE_LBL[t.shotKey] + ' : ' + t.w + 'W/' + t.f + 'F').join('   •   ')
+          : 'Aucun coup enregistré sur ce set';
+        const wrapped = doc.splitTextToSize(line, W-2*M-4);
+        wrapped.forEach(l => {
+          ensureSpace(4);
+          doc.text(l, M+2, y);
+          y += 4;
+        });
+        y += 3;
+      });
+
+      y += 2;
+    };
+
+    setSnapshots.forEach((snap, i) => {
+      const prevSnap = setSnapshots[i-1] || {};
+      const rawDiff = diffStats(snap, prevSnap);
+      setRow('Set ' + (i+1), setHistory[i], i, rawDiff);
+    });
+    if (!matchOver) {
+      const prevSnap = setSnapshots[setSnapshots.length-1] || {};
+      const rawDiff = diffStats(stats, prevSnap);
+      setRow('Set ' + (setSnapshots.length+1) + ' (en cours)', null, setSnapshots.length, rawDiff);
+    }
+    doc.setDrawColor(...theme.border); doc.line(M,y,W-M,y); y+=10;
+  }
+
+  // Regroupement par TYPE de coup uniquement (service, smash, bras roulé...),
+  // sans le détail des zones — celles-ci ne sont pas affichées dans ce mode
+  // (pas de cartographie ici, contrairement au mode Pro).
+  const shotTypeTotalsFull = (src, wp, fp) => {
+    return BASE_SHOTS.map(shotKey => {
+      let w = 0, f = 0;
+      ALL_SHOT_KEYS.forEach(k => {
+        if (k === shotKey || k.indexOf(shotKey + '_') === 0) {
+          w += src[wp+k] || 0;
+          f += src[fp+k] || 0;
+        }
+      });
+      return { shotKey, w, f };
+    }).filter(x => x.w > 0 || x.f > 0);
+  };
+
+  const detailEntities = statsMode === 'joueur'
+    ? [
+        {name:players.j1, color:theme.blue,  wp:'w1_', fp:'f1_'},
+        {name:players.j2, color:theme.blue,  wp:'w2_', fp:'f2_'},
+        {name:players.j3, color:theme.orange, wp:'w3_', fp:'f3_'},
+        {name:players.j4, color:theme.orange, wp:'w4_', fp:'f4_'},
+      ]
+    : [
+        {name:'ÉQUIPE A', color:theme.blue,   wp:'wA_', fp:'fA_'},
+        {name:'ÉQUIPE B', color:theme.orange, wp:'wB_', fp:'fB_'},
+      ];
+
+  sectionTitle(statsMode === 'joueur' ? 'DÉTAIL PAR JOUEUR' : 'DÉTAIL PAR ÉQUIPE', theme.gold);
+  detailEntities.forEach(ent => {
+    const totals = shotTypeTotalsFull(stats, ent.wp, ent.fp);
+    const totW = totals.reduce((s,t)=>s+t.w,0);
+    const totF = totals.reduce((s,t)=>s+t.f,0);
+    if (totW+totF === 0) return;
+    ensureSpace(14);
+    doc.setFont(TF,'bold'); doc.setFontSize(11); doc.setTextColor(...ent.color);
+    doc.text(stripEmoji(ent.name)+'  —  Winners : '+totW+'   Fautes : '+totF, M, y); y+=7;
+    totals.forEach(t => {
+      ensureSpace(6);
+      doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...theme.text);
+      doc.text(SHOT_BASE_LBL[t.shotKey], M+4, y);
+      doc.setTextColor(...theme.green);  doc.text('W:'+t.w, W/2-10, y, {align:'center'});
+      doc.setTextColor(...theme.red); doc.text('F:'+t.f, W-M, y, {align:'right'});
+      y+=5;
+    });
+    y+=4;
+  });
+
+  // ══ DISTRIBUTION & TAUX DE RÉUSSITE PAR COUP ═════════════════════════════
+  // Même style visuel que le PDF Pro (barres triées par taux de réussite),
+  // adapté à ce mode qui n'a pas les mêmes zones/variantes détaillées que le
+  // Pro : une seule vue globale, catégories au niveau du type de coup.
+  sectionTitle('DISTRIBUTION & TAUX DE RÉUSSITE PAR COUP', theme.gold);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(...theme.muted);
+  const introTextBars = "Chaque ligne représente un type de coup, trié du meilleur au moins bon taux de réussite. La longueur de la barre indique le nombre total de fois où ce coup a été joué.";
+  const introLinesBars = doc.splitTextToSize(introTextBars, W - 2*M);
+  introLinesBars.forEach(l => { ensureSpace(5); doc.text(l, M, y); y += 4.2; });
+  y += 2;
+
+  ensureSpace(8);
+  doc.setFillColor(...theme.green); doc.circle(M+1.5, y-1.6, 1.5, 'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(...theme.green);
+  doc.text('Coups gagnants', M+6, y);
+  const legendGapBars = M + 6 + doc.getTextWidth('Coups gagnants') + 10;
+  doc.setFillColor(...theme.red); doc.circle(legendGapBars+1.5, y-1.6, 1.5, 'F');
+  doc.setTextColor(...theme.red);
+  doc.text('Fautes directes', legendGapBars+6, y);
+  y += 9;
+
+  const labelColWBars = 40;
+  const pctColWBars = 20;
+  const barRowHBars = 6.4;
+  const barGapBars = 1.2;
+
+  ensureSpace(14);
+  detailEntities.forEach((ent, entIdx) => {
+    const totalsBars = shotTypeTotalsFull(stats, ent.wp, ent.fp)
+      .map(t => ({ label: SHOT_BASE_LBL[t.shotKey], w: t.w, f: t.f }))
+      .sort((a, b) => (b.w / (b.w + b.f)) - (a.w / (a.w + a.f)));
+    const totWBars = totalsBars.reduce((s,c)=>s+c.w,0);
+    const totFBars = totalsBars.reduce((s,c)=>s+c.f,0);
+
+    ensureSpace(14);
+    doc.setFont(TF,'bold'); doc.setFontSize(10.5); doc.setTextColor(...ent.color);
+    doc.text(stripEmoji(ent.name) + '  —  Coups gagnants : ' + totWBars + '   Fautes directes : ' + totFBars, M, y);
+    y += 7;
+
+    if (!totalsBars.length) {
+      doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...theme.muted);
+      doc.text('Aucun coup enregistré', M+2, y);
+      y += 7;
+    } else {
+      const maxTotalBars = Math.max(...totalsBars.map(c => c.w + c.f));
+      const barAreaXBars = M + labelColWBars;
+      const barAreaMaxWBars = W - M - barAreaXBars - pctColWBars;
+
+      const drawGradientSegmentBars = (sx, sw, colorLight, colorDark) => {
+        if (sw <= 0) return;
+        const bands = 6;
+        const bandH = barRowHBars / bands;
+        for (let bi = 0; bi < bands; bi++) {
+          const t = bi / (bands - 1);
+          const r = Math.round(colorLight[0] + (colorDark[0]-colorLight[0])*t);
+          const g = Math.round(colorLight[1] + (colorDark[1]-colorLight[1])*t);
+          const b = Math.round(colorLight[2] + (colorDark[2]-colorLight[2])*t);
+          doc.setFillColor(r, g, b);
+          doc.rect(sx, y + bi*bandH, sw, bandH + 0.2, 'F');
+        }
+      };
+      const drawPillBarBars = (x0, greenW2, redW2) => {
+        const totalW = greenW2 + redW2;
+        if (totalW <= 0.5) return;
+        drawGradientSegmentBars(x0, greenW2, theme.greenLight, theme.greenDark);
+        drawGradientSegmentBars(x0 + greenW2, redW2, theme.redLight, theme.redDark);
+        const capR = barRowHBars / 2;
+        doc.setFillColor(...(greenW2 > 0 ? theme.greenDark : theme.redDark));
+        doc.circle(x0, y + barRowHBars/2, capR, 'F');
+        doc.setFillColor(...(redW2 > 0 ? theme.redDark : theme.greenDark));
+        doc.circle(x0 + totalW, y + barRowHBars/2, capR, 'F');
+      };
+
+      totalsBars.forEach(cat => {
+        ensureSpace(barRowHBars + barGapBars);
+        const total = cat.w + cat.f;
+        const pct = total > 0 ? (cat.w / total * 100) : 0;
+        const barW = maxTotalBars > 0 ? (total / maxTotalBars) * barAreaMaxWBars : 0;
+        const greenW = total > 0 ? barW * (cat.w / total) : 0;
+        const redW = barW - greenW;
+
+        doc.setFont('helvetica','normal'); doc.setFontSize(6.8); doc.setTextColor(...theme.text);
+        doc.text(cat.label, M, y + barRowHBars/2 + 1.3, {maxWidth: labelColWBars - 3});
+
+        if (barW > 0.5) {
+          drawPillBarBars(barAreaXBars, greenW, redW);
+          doc.setFont('helvetica','bold'); doc.setFontSize(6); doc.setTextColor(255,255,255);
+          if (greenW > 6) doc.text(String(cat.w), barAreaXBars + greenW/2, y + barRowHBars/2 + 1.2, {align:'center'});
+          if (redW > 6) doc.text(String(cat.f), barAreaXBars + greenW + redW/2, y + barRowHBars/2 + 1.2, {align:'center'});
+        }
+
+        doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(...(pct >= 50 ? theme.green : theme.red));
+        doc.text(Math.round(pct) + '%', barAreaXBars + barW + barRowHBars/2 + 1.8, y + barRowHBars/2 + 1.2);
+
+        y += barRowHBars + barGapBars;
+      });
+    }
+    y += 5;
+    if (entIdx < detailEntities.length - 1) {
+      doc.setDrawColor(...theme.border); doc.setLineWidth(0.15); doc.line(M, y-3, W-M, y-3);
+    }
+  });
+  y += 4;
+
+  sectionTitle('JOURNAL DU MATCH COMPLET', theme.gold);
+  let logIdx = 0;
+  [...matchLog].reverse().forEach(entry => {
+    ensureSpace(7);
+    if (logIdx % 2 === 0) stripe(y, 6.5);
+    logIdx++;
+    let cleanMsg = stripEmoji(entry.msg);
+    if (entry.type === 'winner') cleanMsg = 'Point gagnant — ' + cleanMsg;
+    else if (entry.type === 'faute') cleanMsg = 'Faute — ' + cleanMsg;
+    doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    doc.setTextColor(...theme.muted); doc.text(entry.time, M, y);
+    doc.setTextColor(...theme.text);
+    doc.text((entry.team ? stripEmoji(entry.team)+' — ':'')+cleanMsg, M+16, y);
+    y+=6.5;
+  });
+
+  doc.save('BeachStats_Avancees_'+new Date().toISOString().slice(0,10)+'.pdf');
+}
+
+
+initNames();
+const _savedProgress = loadProgress();
+if (_savedProgress) {
+  checkResumeOnLoad();
+} else {
+  updateDisplay();
+  logEvent('', t('log_match_created_simple'));
+}
+// ── THÈMES ────────────────────────────────────────────────────────────────
+const PRO_THEMES = ['neon', 'sunset', 'lagoon', 'eclat', 'glacier'];
+let userTier = null;
+
+
+// ── PRÉFÉRENCES (mode d'affichage du match) ──────────────────────────────
+function refreshPrefsMenuUI() {
+  document.querySelectorAll('[data-stats-mode-choice]').forEach(b => {
+    b.classList.toggle('active', b.dataset.statsModeChoice === statsMode);
+  });
+}
+
+function closeAllSubmenus() {
+  document.getElementById('themeSubmenu')?.classList.remove('open');
+  document.getElementById('langSubmenu')?.classList.remove('open');
+  document.getElementById('prefsMenu')?.classList.remove('open');
+}
+
+function toggleGearMenu(e) {
+  e.stopPropagation();
+  closeAllSubmenus();
+  document.getElementById('gearMenu')?.classList.toggle('open');
+}
+
+
+function openPrefsMenu(e) {
+  e.stopPropagation();
+  document.getElementById('gearMenu')?.classList.remove('open');
+  document.getElementById('prefsMenu')?.classList.add('open');
+  refreshPrefsMenuUI();
+}
+
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.theme-switch-wrap')) {
+    document.getElementById('gearMenu')?.classList.remove('open');
+    closeAllSubmenus();
+  }
+});
+
+
+document.addEventListener('DOMContentLoaded', function() {
+  const current = localStorage.getItem('beachstats_theme') || 'dark';
+  document.querySelectorAll('.theme-swatch[data-theme-choice]').forEach(b => b.classList.toggle('active', b.dataset.themeChoice === current));
+  refreshPrefsMenuUI();
+  checkTier();
+  applyLanguageToDOM();
+});
+
+</script>
+<script src="/sync.js"></script>
+</body>
+</html>

@@ -140,6 +140,9 @@ table.std tr.me td{font-weight:700}
 .modal-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.2rem 1rem;width:100%;max-width:400px}
 .modal-box h3{font-family:Barlow Condensed,sans-serif;font-size:18px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem}
 .scorerow{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;margin-bottom:8px;font-size:14.5px}
+.setgrid{display:grid;grid-template-columns:1fr 54px 54px 54px;gap:6px;align-items:center;margin-bottom:6px;font-size:14px}
+.setgrid input{width:100%;text-align:center;padding:8px 2px}
+.setgrid .sh{font-size:11px;color:var(--muted);text-align:center;letter-spacing:1px}
 .winpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.7rem 0}
 .winpick button{padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:Barlow,sans-serif;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
 .winpick button.on{border-color:var(--gold);color:var(--gold);background:var(--hover)}
@@ -218,7 +221,7 @@ const I18N = {
     final:'Finale', semi:'Demi-finale', quarter:'Quart de finale', r16:'8e de finale', r32:'16e de finale', round_n:'Tour {n}',
     finals:'Finale', semis:'Demi-finales', quarters:'Quarts de finale', r16s:'8es de finale', r32s:'16es de finale',
     winner_of:'Vainqueur {m}', bye:'Exempt', play:'Jouer', result:'Résultat', result_title:'Résultat du match',
-    sets:'Sets (facultatif)', winner:'Vainqueur', clear:'Effacer', save:'Enregistrer', cancel:'Annuler', pick_winner:'Choisis le vainqueur.',
+    sets:'Sets (facultatif)', games_hint:'Score par set (jeux)', winner:'Vainqueur', clear:'Effacer', save:'Enregistrer', cancel:'Annuler', pick_winner:'Choisis le vainqueur.',
     col_team:'Équipe', col_w:'V', col_l:'D', col_d:'Diff.',
     delete_t:'Supprimer le tournoi', confirm_delete:'Supprimer ce tournoi ? Les matchs déjà enregistrés dans l\'historique sont conservés.',
     reset_results:'Effacer tous les résultats', confirm_reset:'Effacer tous les résultats de ce tournoi ?',
@@ -251,7 +254,7 @@ const I18N = {
     final:'Final', semi:'Semi-final', quarter:'Quarter-final', r16:'Round of 16', r32:'Round of 32', round_n:'Round {n}',
     finals:'Final', semis:'Semi-finals', quarters:'Quarter-finals', r16s:'Round of 16', r32s:'Round of 32',
     winner_of:'Winner of {m}', bye:'Bye', play:'Play', result:'Result', result_title:'Match result',
-    sets:'Sets (optional)', winner:'Winner', clear:'Clear', save:'Save', cancel:'Cancel', pick_winner:'Pick the winner.',
+    sets:'Sets (optional)', games_hint:'Score by set (games)', winner:'Winner', clear:'Clear', save:'Save', cancel:'Cancel', pick_winner:'Pick the winner.',
     col_team:'Team', col_w:'W', col_l:'L', col_d:'Diff.',
     delete_t:'Delete tournament', confirm_delete:'Delete this tournament? Matches already saved in your history are kept.',
     reset_results:'Clear all results', confirm_reset:'Clear all results of this tournament?',
@@ -284,7 +287,7 @@ const I18N = {
     final:'Final', semi:'Semifinal', quarter:'Quartas de final', r16:'Oitavas de final', r32:'16-avos de final', round_n:'Rodada {n}',
     finals:'Final', semis:'Semifinais', quarters:'Quartas de final', r16s:'Oitavas de final', r32s:'16-avos de final',
     winner_of:'Vencedor de {m}', bye:'Folga', play:'Jogar', result:'Resultado', result_title:'Resultado do jogo',
-    sets:'Sets (opcional)', winner:'Vencedor', clear:'Limpar', save:'Salvar', cancel:'Cancelar', pick_winner:'Escolha o vencedor.',
+    sets:'Sets (opcional)', games_hint:'Placar por set (games)', winner:'Vencedor', clear:'Limpar', save:'Salvar', cancel:'Cancelar', pick_winner:'Escolha o vencedor.',
     col_team:'Equipe', col_w:'V', col_l:'D', col_d:'Dif.',
     delete_t:'Excluir torneio', confirm_delete:'Excluir este torneio? Os jogos já salvos no histórico são mantidos.',
     reset_results:'Limpar todos os resultados', confirm_reset:'Limpar todos os resultados deste torneio?',
@@ -522,7 +525,8 @@ function importResults(t) {
       const parts = String(r.sets || '0-0').split('-').map(Number);
       const s1 = parts[0] || 0, s2 = parts[1] || 0;
       const sameOrder = L.a === a.id;
-      t.results[id] = { w: winTeam === a.id ? 'A' : 'B', sa: sameOrder ? s1 : s2, sb: sameOrder ? s2 : s1, ta: a.id, tb: b.id, auto: true, histId: r.id };
+      const g = Array.isArray(r.setHistory) ? r.setHistory.filter(x => x && isNum(x.a) && isNum(x.b)).map(x => sameOrder ? [x.a, x.b] : [x.b, x.a]) : [];
+      t.results[id] = { w: winTeam === a.id ? 'A' : 'B', sa: sameOrder ? s1 : s2, sb: sameOrder ? s2 : s1, g, ta: a.id, tb: b.id, auto: true, histId: r.id };
       changed = true;
     });
   if (changed) { prune(t); save(); }
@@ -776,6 +780,12 @@ function srcName(t, r) {
   if (r.k === 'bye') return T('bye');
   return r.label || '?';
 }
+function scoreTxt(r, side) {
+  if (!r) return '';
+  if (Array.isArray(r.g) && r.g.length) return r.g.map(x => x[side === 'A' ? 0 : 1]).join(' ');
+  const v = side === 'A' ? r.sa : r.sb;
+  return isNum(v) ? String(v) : (r.w === side ? '✓' : '');
+}
 function matchCard(t, C, m) {
   const a = C.res(m.a), b = C.res(m.b);
   const bye = a.k === 'bye' || b.k === 'bye';
@@ -784,7 +794,7 @@ function matchCard(t, C, m) {
   const mine = t.mine && ((a.k === 'team' && a.id === t.mine) || (b.k === 'team' && b.id === t.mine));
   const line = (src, side) => {
     const isWin = r && r.w === side;
-    const sc = r ? (isNum(side === 'A' ? r.sa : r.sb) ? (side === 'A' ? r.sa : r.sb) : (isWin ? '✓' : '')) : '';
+    const sc = scoreTxt(r, side);
     const cls = (isWin ? 'win ' : '') + (src.k === 'wait' ? 'pend ' : '') + (src.k === 'team' && src.id === t.mine ? 'me' : '');
     return `<div class="m-line ${cls}"><span>${esc(srcName(t, src))}</span><b>${esc(sc)}</b></div>`;
   };
@@ -801,7 +811,7 @@ function treeCard(t, C, m) {
   const mine = t.mine && ((a.k === 'team' && a.id === t.mine) || (b.k === 'team' && b.id === t.mine));
   const line = (src, side) => {
     const isWin = r && r.w === side;
-    const sc = r ? (isNum(side === 'A' ? r.sa : r.sb) ? (side === 'A' ? r.sa : r.sb) : (isWin ? '✓' : '')) : '';
+    const sc = scoreTxt(r, side);
     const cls = (isWin ? 'win ' : '') + (src.k === 'wait' ? 'pend ' : '') + (src.k === 'team' && src.id === t.mine ? 'me' : '');
     return `<div class="m-line ${cls}"><span>${esc(srcName(t, src))}</span><b>${esc(sc)}</b></div>`;
   };
@@ -845,12 +855,14 @@ function openResult(id) {
   const a = C.res(m.a), b = C.res(m.b); if (!(a.k === 'team' && b.k === 'team')) return;
   const r = t.results[id] || {};
   let pick = r.w || null;
+  const gv = (i, k) => (Array.isArray(r.g) && r.g[i] && isNum(r.g[i][k])) ? r.g[i][k] : '';
   const host = document.getElementById('modalHost');
   host.innerHTML = `<div class="modal" id="resModal"><div class="modal-box">
     <h3>${esc(T('result_title'))}</h3><p class="sub" style="margin-bottom:.6rem">${esc(C.label(m))}</p>
-    <div class="hint" style="margin:0 0 6px">${esc(T('sets'))}</div>
-    <div class="scorerow"><span>${esc(teamName(t, a.id))}</span><input type="number" id="rsa" min="0" max="9" inputmode="numeric" value="${isNum(r.sa) ? r.sa : ''}"></div>
-    <div class="scorerow"><span>${esc(teamName(t, b.id))}</span><input type="number" id="rsb" min="0" max="9" inputmode="numeric" value="${isNum(r.sb) ? r.sb : ''}"></div>
+    <div class="hint" style="margin:0 0 6px">${esc(T('games_hint'))}</div>
+    <div class="setgrid"><span></span><span class="sh">S1</span><span class="sh">S2</span><span class="sh">S3</span></div>
+    <div class="setgrid"><span>${esc(teamName(t, a.id))}</span>${[0,1,2].map(i => `<input type="number" class="ga" min="0" max="99" inputmode="numeric" value="${gv(i,0)}">`).join('')}</div>
+    <div class="setgrid"><span>${esc(teamName(t, b.id))}</span>${[0,1,2].map(i => `<input type="number" class="gb" min="0" max="99" inputmode="numeric" value="${gv(i,1)}">`).join('')}</div>
     <div class="hint" style="margin:.6rem 0 0">${esc(T('winner'))}</div>
     <div class="winpick"><button type="button" id="wA" class="${pick === 'A' ? 'on' : ''}">${esc(teamName(t, a.id))}</button><button type="button" id="wB" class="${pick === 'B' ? 'on' : ''}">${esc(teamName(t, b.id))}</button></div>
     <p class="err" id="rErr"></p>
@@ -864,12 +876,18 @@ function openResult(id) {
   document.getElementById('resModal').addEventListener('click', e => { if (e.target.id === 'resModal') close(); });
   document.getElementById('rClear').onclick = () => { delete t.results[id]; prune(t); save(); close(); refresh(); };
   document.getElementById('rSave').onclick = () => {
-    const va = document.getElementById('rsa').value, vb = document.getElementById('rsb').value;
-    const sa = va === '' ? null : Math.max(0, parseInt(va, 10)), sb = vb === '' ? null : Math.max(0, parseInt(vb, 10));
+    const ga = [...document.querySelectorAll('#resModal .ga')], gb = [...document.querySelectorAll('#resModal .gb')];
+    const g = [];
+    for (let i = 0; i < 3; i++) {
+      if (ga[i].value === '' && gb[i].value === '') continue;
+      g.push([Math.max(0, parseInt(ga[i].value || '0', 10)), Math.max(0, parseInt(gb[i].value || '0', 10))]);
+    }
+    let sa = null, sb = null;
+    if (g.length) { sa = g.filter(x => x[0] > x[1]).length; sb = g.filter(x => x[1] > x[0]).length; }
     let w = pick;
-    if (!w && isNum(sa) && isNum(sb) && sa !== sb) w = sa > sb ? 'A' : 'B';
+    if (!w && g.length && sa !== sb) w = sa > sb ? 'A' : 'B';
     if (!w) { document.getElementById('rErr').textContent = T('pick_winner'); return; }
-    t.results[id] = { w, sa: isNum(sa) ? sa : null, sb: isNum(sb) ? sb : null, ta: a.id, tb: b.id, auto: false };
+    t.results[id] = { w, sa, sb, g, ta: a.id, tb: b.id, auto: false };
     prune(t); save(); close(); refresh();
   };
 }

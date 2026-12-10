@@ -72,7 +72,7 @@ function connectLiveSocket() {
   if (!liveShareCode) return;
   if (liveSocket && (liveSocket.readyState === WebSocket.OPEN || liveSocket.readyState === WebSocket.CONNECTING)) return;
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  liveSocket = new WebSocket(proto + '//' + location.host + '/api/live/' + liveShareCode);
+  liveSocket = new WebSocket(proto + '//' + location.host + '/api/live/hub?role=scorer');
   liveSocket.addEventListener('open', () => {
     if (livePendingPayload) { try { liveSocket.send(livePendingPayload); } catch(e) {} livePendingPayload = null; }
   });
@@ -89,7 +89,12 @@ function pushLiveState() {
   if (liveSharePushDebounceTimer) return;
   liveSharePushDebounceTimer = setTimeout(() => {
     liveSharePushDebounceTimer = null;
-    const payload = JSON.stringify(buildLiveState());
+    // L'identifiant et le nom du match permettent à la page Live publique de
+    // distinguer et d'afficher chaque match.
+    const st = buildLiveState();
+    st.id = liveShareCode;
+    st.matchName = (typeof matchName === 'string') ? matchName : '';
+    const payload = JSON.stringify(st);
     if (liveSocket && liveSocket.readyState === WebSocket.OPEN) {
       try { liveSocket.send(payload); } catch (e) {}
     } else {
@@ -113,7 +118,7 @@ function toggleLiveShare() {
 }
 
 function openLiveModal() {
-  const link = window.location.origin + '/live?code=' + liveShareCode;
+  const link = window.location.origin + '/live';
   document.getElementById('liveLinkInput').value = link;
   document.getElementById('liveModalBackdrop').classList.add('show');
 }
@@ -135,7 +140,12 @@ function copyLiveLink() {
 
 function stopLiveShare() {
   if (liveSharePushTimer) { clearInterval(liveSharePushTimer); liveSharePushTimer = null; }
-  if (liveSocket) { try { liveSocket.close(); } catch(e) {} liveSocket = null; }
+  if (liveSocket) {
+    // prévient la page Live pour que le match disparaisse tout de suite
+    try { if (liveSocket.readyState === WebSocket.OPEN) liveSocket.send(JSON.stringify({ type: 'stop', id: liveShareCode })); } catch(e) {}
+    try { liveSocket.close(); } catch(e) {}
+    liveSocket = null;
+  }
   liveShareCode = null;
   livePendingPayload = null;
   document.getElementById('liveShareBtn').classList.remove('active');

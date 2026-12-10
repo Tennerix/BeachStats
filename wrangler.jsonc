@@ -21,10 +21,13 @@
   // rien tant qu'il n'est pas utilisé).
   "durable_objects": {
     "bindings": [
-      { "name": "LIVE_MATCH", "class_name": "LiveMatch" }
+      { "name": "LIVE_MATCH", "class_name": "LiveMatch" },
+      // Page Live publique : un seul objet central pour tous les matchs partagés.
+      { "name": "LIVE_HUB", "class_name": "LiveHub" }
     ]
   },
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["LiveMatch"] }
+    { "tag": "v1", "new_sqlite_classes": ["LiveMatch"] },
+    { "tag": "v2", "new_sqlite_classes": ["LiveHub"] }
   ]
 }

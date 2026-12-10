@@ -143,6 +143,16 @@ async function handleRequest(request, env, ctx) {
     // légère, exactement comme avant.
     if (url.pathname.startsWith("/api/live/")) {
       const code = url.pathname.replace("/api/live/", "").split("?")[0].trim();
+      // Page Live publique : un seul Durable Object central ("hub") reçoit les
+      // scores de tous les matchs partagés et les relaie à tous les spectateurs.
+      // "hub" (3 lettres) ne peut jamais entrer en collision avec un ancien code
+      // de match (4 à 12 caractères).
+      if (code === "hub") {
+        if (!env.LIVE_HUB) {
+          return jsonResponse({ error: "La page Live n'est pas encore configurée sur ce déploiement." }, 500);
+        }
+        return env.LIVE_HUB.get(env.LIVE_HUB.idFromName("main")).fetch(request);
+      }
       if (!LIVE_CODE_RE.test(code)) {
         return jsonResponse({ error: "Code invalide." }, 400);
       }
@@ -255,6 +265,181 @@ export class LiveMatch {
   // état pour ne pas accumuler indéfiniment du stockage inutile.
   async alarm() {
     await this.ctx.storage.deleteAll();
+  }
+}
+
+// ── Durable Object central de la page Live publique ───────────────────────
+// Un seul objet pour toute l'appli. Les scoreurs lui envoient l'état complet de
+// leur match (un message JSON, identifié par son code) ; il le garde en
+// stockage puis le diffuse à tous les spectateurs connectés. Un spectateur qui
+// se connecte reçoit d'abord la liste de tous les matchs en cours.
+//
+// Messages serveur -> client : {type:"list", matches:[...]}, {type:"update",
+// match}, {type:"beat", id, updatedAt}, {type:"remove", id}.
+// Messages client -> serveur : l'état d'un match (avec "id"), ou
+// {type:"stop", id} pour arrêter le partage.
+const LIVE_MAX_MATCHES = 150;          // plafond de matchs affichés en même temps
+const LIVE_MAX_IDS_PER_SOCKET = 3;     // un scoreur n'a besoin que d'un match
+const LIVE_MIN_GAP_MS = 200;           // anti-flood : 1 message / 200 ms / connexion
+const LIVE_STALE_MS = 3 * 3600 * 1000; // match en cours sans nouvelle depuis 3 h : retiré
+const LIVE_DONE_KEEP_MS = 2 * 3600 * 1000; // match terminé : reste visible 2 h
+const LIVE_SWEEP_MS = 5 * 60 * 1000;
+
+function liveInt(v, max) {
+  v = Math.floor(Number(v));
+  return Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : 0;
+}
+function liveStr(v, n) {
+  return typeof v === "string" ? v.slice(0, n) : "";
+}
+// On ne garde que les champs attendus, bornés : la page Live est publique,
+// rien de ce qui arrive n'est affiché ou stocké tel quel.
+function sanitizeLive(d) {
+  const sh = Array.isArray(d.setHistory)
+    ? d.setHistory.slice(0, 5).map(x => ({ a: liveInt(x && x.a, 99), b: liveInt(x && x.b, 99) }))
+    : [];
+  const s = d.stats && typeof d.stats === "object" ? d.stats : {};
+  const over = !!d.matchOver;
+  return {
+    matchName: liveStr(d.matchName, 60),
+    nameA: liveStr(d.nameA, 60), nameB: liveStr(d.nameB, 60),
+    teamLabelA: liveStr(d.teamLabelA, 24), teamLabelB: liveStr(d.teamLabelB, 24),
+    s1: liveInt(d.s1, 3), s2: liveInt(d.s2, 3),
+    g1: liveInt(d.g1, 30), g2: liveInt(d.g2, 30),
+    p1: liveInt(d.p1, 99), p2: liveInt(d.p2, 99),
+    inTiebreak: !!d.inTiebreak, inSuperTiebreak: !!d.inSuperTiebreak,
+    matchOver: over, matchStarted: d.matchStarted !== false,
+    winner: over ? liveStr(d.winner, 60) : null,
+    setHistory: sh,
+    stats: {
+      wA: liveInt(s.wA, 9999), wB: liveInt(s.wB, 9999),
+      fA: liveInt(s.fA, 9999), fB: liveInt(s.fB, 9999),
+      pA: liveInt(s.pA, 9999), pB: liveInt(s.pB, 9999),
+    },
+  };
+}
+
+export class LiveHub {
+  constructor(ctx, env) {
+    this.ctx = ctx;
+    this.env = env;
+    this.matches = new Map();
+    this.lastMsg = new WeakMap();
+    // Recharge les matchs au réveil (l'objet est mis en veille entre deux messages).
+    ctx.blockConcurrencyWhile(async () => {
+      const all = await ctx.storage.list({ prefix: "m:" });
+      for (const [k, v] of all) this.matches.set(k.slice(2), v);
+    });
+  }
+
+  async fetch(request) {
+    if (request.headers.get("Upgrade") !== "websocket") {
+      return new Response("Cette route n'accepte que les connexions WebSocket.", { status: 426 });
+    }
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    // Les spectateurs portent l'étiquette "v" : eux seuls reçoivent les diffusions
+    // (un scoreur n'a pas besoin de recevoir les matchs des autres).
+    const isScorer = new URL(request.url).searchParams.get("role") === "scorer";
+    this.ctx.acceptWebSocket(server, isScorer ? [] : ["v"]);
+    if (!isScorer) {
+      try {
+        server.send(JSON.stringify({ type: "list", now: Date.now(), matches: [...this.matches.values()] }));
+      } catch (e) { /* connexion déjà fermée */ }
+    }
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  broadcast(obj) {
+    const text = JSON.stringify(obj);
+    for (const socket of this.ctx.getWebSockets("v")) {
+      try { socket.send(text); } catch (e) { /* fermée entre-temps */ }
+    }
+  }
+
+  async ensureSweep() {
+    if ((await this.ctx.storage.getAlarm()) === null) {
+      await this.ctx.storage.setAlarm(Date.now() + LIVE_SWEEP_MS);
+    }
+  }
+
+  async webSocketMessage(ws, message) {
+    if (typeof message !== "string" || message.length > LIVE_MAX_MESSAGE_BYTES) return;
+    const now = Date.now();
+    if (now - (this.lastMsg.get(ws) || 0) < LIVE_MIN_GAP_MS) return;
+    this.lastMsg.set(ws, now);
+
+    let data;
+    try { data = JSON.parse(message); } catch { return; }
+    if (!data || typeof data !== "object") return;
+    const id = String(data.id || "");
+    if (!LIVE_CODE_RE.test(id)) return;
+
+    const att = ws.deserializeAttachment() || { ids: [] };
+    if (!att.ids.includes(id)) {
+      if (att.ids.length >= LIVE_MAX_IDS_PER_SOCKET) return;
+      att.ids.push(id);
+      ws.serializeAttachment(att);
+    }
+
+    if (data.type === "stop") {
+      if (this.matches.delete(id)) {
+        await this.ctx.storage.delete("m:" + id);
+        this.broadcast({ type: "remove", id });
+      }
+      return;
+    }
+
+    const prev = this.matches.get(id);
+    if (!prev && this.matches.size >= LIVE_MAX_MATCHES) {
+      // plein : on libère la place du plus ancien match terminé, sinon on refuse
+      let oldest = null;
+      for (const m of this.matches.values()) {
+        if (m.matchOver && (!oldest || m.updatedAt < oldest.updatedAt)) oldest = m;
+      }
+      if (!oldest) return;
+      this.matches.delete(oldest.id);
+      await this.ctx.storage.delete("m:" + oldest.id);
+      this.broadcast({ type: "remove", id: oldest.id });
+    }
+
+    const st = sanitizeLive(data);
+    const sameAsPrev = prev && JSON.stringify(sanitizeLive(prev)) === JSON.stringify(st);
+    st.id = id;
+    st.updatedAt = now;
+    st.finishedAt = st.matchOver ? ((prev && prev.finishedAt) || now) : null;
+    this.matches.set(id, st);
+
+    if (sameAsPrev) {
+      // simple battement de cœur : pas d'écriture, juste un petit signe de vie
+      this.broadcast({ type: "beat", id, updatedAt: now });
+      return;
+    }
+    await this.ctx.storage.put("m:" + id, st);
+    await this.ensureSweep();
+    this.broadcast({ type: "update", match: st });
+  }
+
+  async webSocketClose(ws, code, reason, wasClean) {
+    try { ws.close(code, reason); } catch (e) {}
+  }
+
+  async webSocketError(ws) {}
+
+  // Nettoyage périodique : matchs abandonnés et matchs terminés depuis longtemps.
+  async alarm() {
+    const now = Date.now();
+    for (const [id, m] of [...this.matches]) {
+      const gone = m.matchOver
+        ? now - (m.finishedAt || m.updatedAt) > LIVE_DONE_KEEP_MS
+        : now - m.updatedAt > LIVE_STALE_MS;
+      if (gone) {
+        this.matches.delete(id);
+        await this.ctx.storage.delete("m:" + id);
+        this.broadcast({ type: "remove", id });
+      }
+    }
+    if (this.matches.size > 0) await this.ctx.storage.setAlarm(now + LIVE_SWEEP_MS);
   }
 }
 

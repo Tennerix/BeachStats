@@ -619,6 +619,7 @@ BASE_SHOTS.forEach(s => {
     });
   });
 });
+ALL_SHOT_KEYS.push('pied'); // faute de pied (pas de zone)
 
 function diffStats(newer, older) {
   const out = {};
@@ -1307,8 +1308,9 @@ function generateProPDF(record) {
   const W=210, M=20;
   let y=M;
 
-  const stats = record.statsFull;
-  const setSnapshots = record.setSnapshotsFull || [];
+  // Les matchs enregistrés avant l'ajout de la faute de pied n'ont pas ces clés : on les complète à 0.
+  const stats = Object.assign({ wA_pied: 0, wB_pied: 0, fA_pied: 0, fB_pied: 0, w1_pied: 0, w2_pied: 0, w3_pied: 0, w4_pied: 0, f1_pied: 0, f2_pied: 0, f3_pied: 0, f4_pied: 0 }, record.statsFull);
+  const setSnapshots = (record.setSnapshotsFull || []).map(sn => Object.assign({ wA_pied: 0, wB_pied: 0, fA_pied: 0, fB_pied: 0, w1_pied: 0, w2_pied: 0, w3_pied: 0, w4_pied: 0, f1_pied: 0, f2_pied: 0, f3_pied: 0, f4_pied: 0 }, sn));
   const setHistory = record.setHistory || [];
   const matchLog = record.matchLog || [];
   const players = record.players || {j1:'Joueur 1',j2:'Joueur 2',j3:'Joueur 3',j4:'Joueur 4'};
@@ -1967,8 +1969,9 @@ function generateShotPDF(record, subtitle, savePrefix) {
   const W=210, M=20;
   let y=M;
 
-  const stats = record.statsFull;
-  const setSnapshots = record.setSnapshotsFull || [];
+  // Les matchs enregistrés avant l'ajout de la faute de pied n'ont pas ces clés : on les complète à 0.
+  const stats = Object.assign({ wA_pied: 0, wB_pied: 0, fA_pied: 0, fB_pied: 0, w1_pied: 0, w2_pied: 0, w3_pied: 0, w4_pied: 0, f1_pied: 0, f2_pied: 0, f3_pied: 0, f4_pied: 0 }, record.statsFull);
+  const setSnapshots = (record.setSnapshotsFull || []).map(sn => Object.assign({ wA_pied: 0, wB_pied: 0, fA_pied: 0, fB_pied: 0, w1_pied: 0, w2_pied: 0, w3_pied: 0, w4_pied: 0, f1_pied: 0, f2_pied: 0, f3_pied: 0, f4_pied: 0 }, sn));
   const setHistory = record.setHistory || [];
   const matchLog = record.matchLog || [];
   const players = record.players || {j1:'Joueur 1',j2:'Joueur 2',j3:'Joueur 3',j4:'Joueur 4'};
@@ -1990,8 +1993,8 @@ function generateShotPDF(record, subtitle, savePrefix) {
        'splus1_amorti','splus1_rush','splus1_lob','splus1_smash',
        'retour_cd','retour_rev', 'smash', 'roule_amorti','roule_lob',
        'amorti_cd','amorti_rev', 'lob_cd','lob_rev','lob_rainbow',
-       'rush_cd','rush_rev','rush_rainbow', 'defense_cd','defense_rev']
-    : BASE_SHOTS.slice(); // Intermédiaires : chaque coup EST sa propre clé, aucun suffixe.
+       'rush_cd','rush_rev','rush_rainbow', 'defense_cd','defense_rev', 'pied']
+    : BASE_SHOTS.concat(['pied']); // Intermédiaires : chaque coup EST sa propre clé, aucun suffixe.
 
   // Fond en dégradé vertical fidèle au thème actif (N points, pas juste 2)
   // — un thème comme Éclat, qui commence ET finit en blanc avec des teintes
