@@ -14,15 +14,15 @@
 <title>BeachStats – Statistiques de beach tennis point par point</title>
 <meta name="description" content="Application gratuite de statistiques pour le beach tennis : score en direct, suivi des coups, zones du terrain et bilan de match. Fonctionne sur téléphone, sans installation.">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"BeachStats","url":"https://beachstats.appbeachstats.workers.dev/","applicationCategory":"SportsApplication","operatingSystem":"Web","inLanguage":["fr","en","pt"],"description":"Application de statistiques de beach tennis : score en direct, coups gagnants, fautes, types de coups et zones du terrain.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"BeachStats","url":"https://beachstats.xirennet.workers.dev/","applicationCategory":"SportsApplication","operatingSystem":"Web","inLanguage":["fr","en","pt"],"description":"Application de statistiques de beach tennis : score en direct, coups gagnants, fautes, types de coups et zones du terrain.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
 </script>
-<link rel="canonical" href="https://beachstats.appbeachstats.workers.dev/">
+<link rel="canonical" href="https://beachstats.xirennet.workers.dev/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="BeachStats – Statistiques de beach tennis">
 <meta property="og:description" content="Score en direct, suivi des coups, zones du terrain et bilan de match pour le beach tennis.">
-<meta property="og:image" content="https://beachstats.appbeachstats.workers.dev/hero.jpg">
+<meta property="og:image" content="https://beachstats.xirennet.workers.dev/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:url" content="https://beachstats.appbeachstats.workers.dev/">
+<meta property="og:url" content="https://beachstats.xirennet.workers.dev/">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -240,6 +240,13 @@ input:checked+.slider:before{transform:translateX(26px)}
 .seo details p{margin-top:.5rem}
 .seo-foot{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);text-align:center;font-size:12px;opacity:.6}
 .clear-names{display:block;margin:2px auto 12px;background:none;border:0;color:var(--muted,#8ba3c7);font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.hero-actions .tournament-btn{grid-column:1/-1;width:100%;height:42px;justify-content:center;font-size:13px;border-color:var(--gold);color:var(--gold)}
+.hero-actions .tournament-btn:hover{background:var(--hover)}
+.match-name-field{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:0 0 .75rem;transition:border-color .2s}
+.match-name-field:focus-within{border-color:var(--gold)}
+.match-name-field i{font-size:17px;color:var(--gold);flex-shrink:0}
+.match-name-field input{background:none;border:none;outline:none;font-family:Barlow,sans-serif;font-size:14px;color:var(--text);width:100%;min-width:0}
+.match-name-field input::placeholder{color:var(--muted)}
 </style>
 
 <script>
@@ -299,6 +306,7 @@ if ('serviceWorker' in navigator) {
     </div>
     <button type="button" class="history-btn" onclick="goToHistorique()"><i class="ti ti-history"></i><span data-i18n="history_btn">Historique</span></button>
     <a class="history-btn" href="/compte" id="accountBtn"><i class="ti ti-user"></i><span data-i18n="account_btn">Compte</span></a>
+    <a class="history-btn tournament-btn" href="/tournoi" id="tournamentBtn"><i class="ti ti-tournament"></i><span data-i18n="tournament_btn">Tournoi</span></a>
   </div>
   <div class="bt-card">
     <p class="bt-title"><i class="ti ti-users"></i><span data-i18n="title_teams">Equipes &amp;</span> <span class="hl" data-i18n="title_players">Joueurs</span></p>
@@ -321,6 +329,7 @@ if ('serviceWorker' in navigator) {
     </div>
 
     <button type="button" class="clear-names" id="btnClearNames" onclick="clearNames()"><i class="ti ti-eraser"></i> <span data-i18n="clear_names">Effacer les noms</span></button>
+    <div class="match-name-field"><i class="ti ti-tag"></i><input id="matchName" type="text" maxlength="60" autocomplete="off" spellcheck="false" enterkeyhint="done" data-i18n-placeholder="match_name_placeholder" placeholder="Nom du match (optionnel)"></div>
     <div class="mode-selector">
       <div class="mode-label-wrap">
         <span class="mode-label" id="modeText" data-i18n="mode_player">Stats par Joueur</span>
@@ -461,6 +470,7 @@ function getParams() {
   const teamA = document.getElementById('teamA').value.trim();
   const teamB = document.getElementById('teamB').value.trim();
   const mode = document.getElementById('modeToggle').checked ? 'joueur' : 'equipe';
+  const matchName = (document.getElementById('matchName')?.value || '').trim().slice(0, 60);
 
   // Mémorise les noms saisis pour les pré-remplir automatiquement au
   // prochain match — plus besoin de les retaper à chaque fois.
@@ -468,7 +478,7 @@ function getParams() {
     localStorage.setItem('beachstats_last_names', JSON.stringify({ j1, j2, j3, j4, teamA, teamB, mode }));
   } catch(e) {}
 
-  return `j1=${encodeURIComponent(j1)}&j2=${encodeURIComponent(j2)}&j3=${encodeURIComponent(j3)}&j4=${encodeURIComponent(j4)}&mode=${mode}&teamA=${encodeURIComponent(teamA)}&teamB=${encodeURIComponent(teamB)}`;
+  return `j1=${encodeURIComponent(j1)}&j2=${encodeURIComponent(j2)}&j3=${encodeURIComponent(j3)}&j4=${encodeURIComponent(j4)}&mode=${mode}&teamA=${encodeURIComponent(teamA)}&teamB=${encodeURIComponent(teamB)}${matchName ? '&matchName=' + encodeURIComponent(matchName) : ''}`;
 }
 
 // Vide tous les noms et oublie ceux mémorisés sur cet appareil.
@@ -538,6 +548,7 @@ const I18N = {
   fr: {
     history_btn: "Historique",
     account_btn: "Compte",
+    tournament_btn: "Tournoi",
     settings_theme: "Thème", settings_lang: "Langue",
     theme_dark: "Sombre", theme_light: "Clair", theme_lagoon: "Lagon", theme_eclat: "Éclat", theme_glacier: "Glacier",
     badge_pro: "🔒 PRO",
@@ -545,6 +556,7 @@ const I18N = {
     title_teams: "Equipes &", title_players: "Joueurs",
     team_a: "Equipe A", team_b: "Equipe B",
     team_name_placeholder: "Nom d'équipe (optionnel)",
+    match_name_placeholder: "Nom du match (optionnel)",
     clear_names: "Effacer les noms",
     player1: "Joueur 1", player2: "Joueur 2", player3: "Joueur 3", player4: "Joueur 4",
     mode_team: "Stats par Équipe", mode_player: "Stats par Joueur",
@@ -572,6 +584,7 @@ const I18N = {
   en: {
     history_btn: "History",
     account_btn: "Account",
+    tournament_btn: "Tournament",
     settings_theme: "Theme", settings_lang: "Language",
     theme_dark: "Dark", theme_light: "Light", theme_lagoon: "Lagoon", theme_eclat: "Radiance", theme_glacier: "Glacier",
     badge_pro: "🔒 PRO",
@@ -579,6 +592,7 @@ const I18N = {
     title_teams: "Teams &", title_players: "Players",
     team_a: "Team A", team_b: "Team B",
     team_name_placeholder: "Team name (optional)",
+    match_name_placeholder: "Match name (optional)",
     clear_names: "Clear names",
     player1: "Player 1", player2: "Player 2", player3: "Player 3", player4: "Player 4",
     mode_team: "Team Stats", mode_player: "Player Stats",
@@ -606,6 +620,7 @@ const I18N = {
   pt: {
     history_btn: "Histórico",
     account_btn: "Conta",
+    tournament_btn: "Torneio",
     settings_theme: "Tema", settings_lang: "Idioma",
     theme_dark: "Escuro", theme_light: "Claro", theme_lagoon: "Lagoa", theme_eclat: "Brilho", theme_glacier: "Glaciar",
     badge_pro: "🔒 PRO",
@@ -613,6 +628,7 @@ const I18N = {
     title_teams: "Equipes e", title_players: "Jogadores",
     team_a: "Equipe A", team_b: "Equipe B",
     team_name_placeholder: "Nome da equipe (opcional)",
+    match_name_placeholder: "Nome do jogo (opcional)",
     clear_names: "Apagar os nomes",
     player1: "Jogador 1", player2: "Jogador 2", player3: "Jogador 3", player4: "Jogador 4",
     mode_team: "Stats por Equipe", mode_player: "Stats por Jogador",

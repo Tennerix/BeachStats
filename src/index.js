@@ -25,6 +25,7 @@ const ROUTES = {
   "/base":          { file: "/base.html",           tier: null },
   "/intermediaire": { file: "/intermediaire.html",  tier: null },
   "/historique":    { file: "/historique.html",     tier: null },
+  "/tournoi":       { file: "/tournoi.html",        tier: null },
   "/live":          { file: "/live.html",           tier: null },
   "/compte":        { file: "/compte.html",         tier: null },
   "/confidentialite": { file: "/confidentialite.html", tier: null },

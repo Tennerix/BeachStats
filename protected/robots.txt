@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /compte
 
-Sitemap: https://beachstats.appbeachstats.workers.dev/sitemap.xml
+Sitemap: https://beachstats.xirennet.workers.dev/sitemap.xml

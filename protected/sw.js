@@ -9,7 +9,7 @@
 // Pour forcer tout le monde à récupérer une nouvelle version après une mise
 // à jour du site, il suffit d'incrémenter CACHE_NAME (ex: 'beachstats-v4') :
 // l'ancien cache sera automatiquement supprimé à l'étape "activate".
-const CACHE_NAME = 'beachstats-v4';
+const CACHE_NAME = 'beachstats-v5';
 
 // Pages principales pré-chargées dès l'installation, pour qu'elles soient
 // utilisables hors ligne dès la première visite (pas besoin d'attendre
@@ -20,6 +20,7 @@ const APP_SHELL = [
   '/base',
   '/intermediaire',
   '/historique',
+  '/tournoi',
   '/live',
   '/shared.js',
   '/sync.js',

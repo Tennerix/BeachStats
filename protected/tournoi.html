@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>(function(){var t=localStorage.getItem('beachstats_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#090f1a">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BeachStats">
+<meta name="robots" content="noindex">
+<title>Tournoi – BeachStats</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a1628; --surface:#0d1a2e; --card:#111e35; --hover:#162040; --border:#1e3560;
+  --gold:#f5c518; --blue:#3b82f6; --orange:#f97316; --green:#22c55e; --purple:#a855f7;
+  --red:#ef4444; --text:#e0eaf8; --muted:#3b5280;
+}
+[data-theme="light"]{
+  --bg:#eef1f6; --surface:#e7ecf3; --card:#f7f9fc; --hover:#dde4ee; --border:#aebad2;
+  --gold:#b3860f; --blue:#3b66c4; --orange:#c9601e; --green:#1f8a4c; --purple:#7c4bc4;
+  --red:#c23a3a; --text:#2c3646; --muted:#748094;
+}
+[data-theme="neon"]{
+  --bg:#050214; --surface:#0d0620; --card:#140a2e; --hover:#1c0f3d; --border:#3d1a6b;
+  --gold:#ffe600; --blue:#00e5ff; --orange:#ff2e97; --green:#39ff14; --purple:#c644ff;
+  --red:#ff2e5f; --text:#f2ecff; --muted:#8c6bc9;
+}
+[data-theme="sunset"]{
+  --bg:linear-gradient(180deg,#200a12 0%,#4a1f16 22%,#b8531f 48%,#f0c542 62%,#6b2a52 84%,#241130 100%);
+  --surface:linear-gradient(135deg,#3c1a14 0%,#6b3420 100%);
+  --card:linear-gradient(150deg,#481f18 0%,#7a3f22 100%);
+  --hover:linear-gradient(135deg,#5c2a1c 0%,#8a4a26 100%);
+  --border:#a35a35;
+  --gold:#ffcb3d; --blue:#5ec8f5; --orange:#ff7f3f; --green:#3fd9ae; --purple:#e488a8;
+  --red:#ef4a4a; --text:#fff8ec; --muted:#e0b89f;
+}
+[data-theme="lagoon"]{
+  --bg:linear-gradient(180deg,#02141a 0%,#053b3f 22%,#0a6e6e 48%,#17d6d0 62%,#0a4a5c 84%,#02121e 100%);
+  --surface:linear-gradient(135deg,#04262b 0%,#0a4a4a 100%);
+  --card:linear-gradient(150deg,#063339 0%,#0d5555 100%);
+  --hover:linear-gradient(135deg,#0a4045 0%,#116868 100%);
+  --border:#1ec9c9;
+  --gold:#ffd166; --blue:#22d3ee; --orange:#ff8c42; --green:#2dd4a7; --purple:#7c83fd;
+  --red:#ff5c5c; --text:#e0fbfc; --muted:#5fa8ac;
+}
+[data-theme="eclat"]{
+  --bg:linear-gradient(180deg,#ffffff 0%,#fff3d1 18%,#ffe0ee 36%,#e3f3ff 54%,#dffbe8 72%,#fff9f0 88%,#ffffff 100%);
+  --surface:linear-gradient(135deg,#fffaf0 0%,#ffeaf3 100%);
+  --card:linear-gradient(150deg,#ffffff 0%,#fff3fa 100%);
+  --hover:linear-gradient(135deg,#ffeedd 0%,#ffdcee 100%);
+  --border:#ffb4d1;
+  --gold:#ffb100; --blue:#0080ff; --orange:#ff5400; --green:#00c853; --purple:#a600ff;
+  --red:#ff1744; --text:#14171f; --muted:#66707f;
+}
+[data-theme="glacier"]{
+  --bg:linear-gradient(180deg,#020a12 0%,#062038 22%,#0f3f5c 48%,#63d8ff 62%,#123048 84%,#02101c 100%);
+  --surface:linear-gradient(135deg,#04182a 0%,#0a3550 100%);
+  --card:linear-gradient(150deg,#082238 0%,#0e3d5c 100%);
+  --hover:linear-gradient(135deg,#0c2d46 0%,#155070 100%);
+  --border:#3fa0cf;
+  --gold:#d6faff; --blue:#7fd8ff; --orange:#ffb4a8; --green:#9dfcd8; --purple:#b8c6ff;
+  --red:#ff8fa3; --text:#eaf9ff; --muted:#6f93ab;
+}
+body{font-family:Barlow,sans-serif;min-height:100vh;background:var(--bg);color:var(--text);padding:0 1rem 4rem;display:flex;flex-direction:column;align-items:center}
+.wrap{width:100%;max-width:560px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:1rem 0 .6rem}
+.back{display:flex;align-items:center;gap:6px;color:var(--text);text-decoration:none;font-family:Barlow Condensed,sans-serif;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;background:var(--surface);border:1.5px solid var(--muted);border-radius:20px;padding:6px 12px 6px 10px;cursor:pointer}
+.back:hover{border-color:var(--gold);color:var(--gold)}
+.logo{font-family:Barlow Condensed,sans-serif;font-weight:900;font-size:19px;letter-spacing:2px;text-transform:uppercase}
+.logo span{color:var(--gold)}
+h1{font-family:Barlow Condensed,sans-serif;font-size:26px;font-weight:900;letter-spacing:2px;text-transform:uppercase;margin:.8rem 0 .2rem}
+h1 .hl{color:var(--gold)}
+h2{font-family:Barlow Condensed,sans-serif;font-size:15px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:.7rem;display:flex;align-items:center;gap:8px}
+.sub{font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.1rem 1rem;margin-top:1rem;box-shadow:0 4px 24px rgba(0,0,0,.35)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:Barlow Condensed,sans-serif;font-size:15px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:all .18s}
+.btn:hover{background:var(--hover)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#0a0f1a}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--red);border-color:var(--red);background:none}
+.btn.small{width:auto;padding:7px 12px;font-size:12px;letter-spacing:1px;border-radius:8px}
+.field{margin-bottom:.9rem}
+.field label.l{display:block;font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input[type=text],input[type=number],select{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:Barlow,sans-serif;font-size:15px;padding:11px 12px;outline:none}
+input[type=text]:focus,input[type=number]:focus,select:focus{border-color:var(--gold)}
+.fmt{display:flex;flex-direction:column;gap:8px}
+.fmt label{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 12px;cursor:pointer}
+.fmt label.on{border-color:var(--gold)}
+.fmt input{margin-top:3px;accent-color:#f5c518}
+.fmt b{display:block;font-family:Barlow Condensed,sans-serif;font-size:15px;letter-spacing:1px;text-transform:uppercase}
+.fmt small{color:var(--muted);font-size:12.5px;line-height:1.4}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:42px;height:42px;flex-shrink:0;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:20px;cursor:pointer}
+.stepper input{text-align:center}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+.err{color:var(--red);font-size:13px;margin:.4rem 0}
+.tcard{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:.95rem 1rem;margin-top:.7rem;transition:border-color .18s}
+.tcard:hover{border-color:var(--gold)}
+.tcard b{font-family:Barlow Condensed,sans-serif;font-size:18px;letter-spacing:1px;text-transform:uppercase;display:block}
+.tcard span{font-size:12.5px;color:var(--muted)}
+.bar{height:6px;border-radius:6px;background:var(--surface);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.team-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.team-row .me{display:flex;align-items:center;gap:5px;flex-shrink:0;font-family:Barlow Condensed,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);cursor:pointer;padding:4px 2px}
+.team-row .me input{accent-color:#f5c518;width:18px;height:18px}
+.team-row .me.on{color:var(--gold)}
+.team-row input[type=text]{padding:9px 12px;font-size:14px}
+.gtitle{font-family:Barlow Condensed,sans-serif;font-size:16px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--blue);margin:1rem 0 .5rem}
+table.std{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:.6rem}
+table.std th{font-family:Barlow Condensed,sans-serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-align:center;padding:4px 6px}
+table.std th:nth-child(2){text-align:left}
+table.std td{padding:7px 6px;border-top:1px solid var(--border);text-align:center}
+table.std td:nth-child(2){text-align:left;overflow-wrap:anywhere}
+table.std tr.q td{background:rgba(245,197,24,.08)}
+table.std tr.me td{font-weight:700}
+.m{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 11px;margin-bottom:8px}
+.m.mine{border-color:var(--gold)}
+.m.bye{opacity:.6}
+.m-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.m-label{font-family:Barlow Condensed,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.m-actions{display:flex;gap:6px}
+.m-line{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;padding:3px 0;overflow-wrap:anywhere}
+.m-line b{font-family:Barlow Condensed,sans-serif;font-size:17px;flex-shrink:0}
+.m-line.win span{color:var(--gold);font-weight:500}
+.m-line.pend span{color:var(--muted);font-style:italic}
+.m-line.me span::after{content:" ★";color:var(--gold)}
+.rtitle{font-family:Barlow Condensed,sans-serif;font-size:16px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--orange);margin:1rem 0 .5rem}
+.next{background:var(--surface);border:1px solid var(--gold);border-radius:12px;padding:.8rem .9rem;margin:.6rem 0 .8rem;font-size:14.5px;line-height:1.5}
+.next small{display:block;font-family:Barlow Condensed,sans-serif;font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.msg{background:var(--surface);border:1px dashed var(--border);border-radius:12px;padding:.8rem .9rem;margin:.6rem 0 .8rem;font-size:14px;color:var(--muted);line-height:1.5}
+.modal{position:fixed;inset:0;background:rgba(3,8,18,.82);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:50}
+.modal-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.2rem 1rem;width:100%;max-width:400px}
+.modal-box h3{font-family:Barlow Condensed,sans-serif;font-size:18px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem}
+.scorerow{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;margin-bottom:8px;font-size:14.5px}
+.winpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.7rem 0}
+.winpick button{padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:Barlow,sans-serif;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+.winpick button.on{border-color:var(--gold);color:var(--gold);background:var(--hover)}
+.actions{display:flex;gap:8px;margin-top:.8rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--hover);border:1px solid var(--gold);color:var(--text);padding:10px 16px;border-radius:10px;font-size:13.5px;z-index:60;max-width:90vw}
+.viewtog{display:flex;gap:6px;margin:0 0 .8rem}
+.viewtog button{flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-family:Barlow Condensed,sans-serif;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
+.viewtog button.on{border-color:var(--gold);color:var(--gold)}
+.bracket{display:flex;overflow-x:auto;padding:4px 2px 12px;margin:0 -4px;-webkit-overflow-scrolling:touch}
+.bcol{display:flex;flex-direction:column;flex-shrink:0;width:208px;padding-right:32px}
+.bcol:last-child{padding-right:0;width:176px}
+.btitle{font-family:Barlow Condensed,sans-serif;font-size:13px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--orange);text-align:center;margin-bottom:8px;white-space:nowrap}
+.bbody{flex:1;display:flex;flex-direction:column}
+.slot{flex:1;display:flex;align-items:center;padding:6px 0;min-height:104px}
+.pair{flex:2;display:flex;flex-direction:column;position:relative}
+.pair::after{content:"";position:absolute;right:-16px;top:25%;bottom:25%;width:2px;background:var(--border)}
+.pair::before{content:"";position:absolute;right:-32px;top:50%;width:16px;height:2px;background:var(--border);margin-top:-1px}
+.bm{width:100%;position:relative;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:6px 8px}
+.bcol:not(:last-child) .bm::after{content:"";position:absolute;left:100%;top:50%;width:16px;height:2px;background:var(--border);margin-top:-1px}
+.bm.mine{border-color:var(--gold)}
+.bm.bye{opacity:.55}
+.bm .m-line{font-size:13px;padding:2px 0}
+.bm .m-line b{font-size:15px}
+.bm-act{display:flex;gap:6px;margin-top:5px}
+.bm-act button{flex:1;padding:5px 0;border-radius:7px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px;cursor:pointer;line-height:1}
+.bm-act button.go{background:var(--gold);border-color:var(--gold);color:#0a0f1a}
+.bm-lbl{font-family:Barlow Condensed,sans-serif;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+@media(max-width:380px){.row2{grid-template-columns:1fr}}
+</style>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="/" id="homeLink"><i class="ti ti-arrow-left"></i><span id="homeTxt">Accueil</span></a>
+    <div class="logo">Beach<span>/</span>Stats</div>
+    <span style="width:84px"></span>
+  </div>
+  <main id="app"></main>
+</div>
+<div id="modalHost"></div>
+
+<script>
+// ═════════════════════════════════════════════════════════════════════════
+//  TOURNOIS — poules / poules puis phase finale / tableau final
+//  Tout est stocké sur l'appareil (localStorage, clé beachstats_tournaments).
+// ═════════════════════════════════════════════════════════════════════════
+const LS_KEY = 'beachstats_tournaments';
+
+const I18N = {
+  fr: {
+    home:'Accueil', view_tree:'Tableau', view_list:'Liste', tournaments:'Tournois', new_tournament:'Nouveau tournoi',
+    empty:'Aucun tournoi pour le moment. Crée-en un pour suivre ta place, match après match.',
+    name:'Nom du tournoi', fmt:'Format',
+    f_poules:'Poules', f_poules_d:'Chaque équipe joue contre toutes les autres de sa poule.',
+    f_pf:'Poules puis phase finale', f_pf_d:'Des poules, puis les meilleurs passent en tableau final.',
+    f_tab:'Tableau final', f_tab_d:'Élimination directe dès le premier match.',
+    teams_count:'Nombre d\'équipes', groups_count:'Nombre de poules', qualif:'Qualifiés par poule',
+    create:'Créer le tournoi', preview:'{g} poule(s) : {sizes} équipes',
+    err_groups:'Chaque poule doit avoir au moins 2 équipes.', err_qualif:'Il faut au moins 2 qualifiés pour la phase finale.', err_teams:'Il faut au moins 2 équipes.',
+    default_name:'Tournoi du {d}',
+    teams:'Équipes', me:'Nous', team_n:'Équipe {n}',
+    teams_hint:'Laisse vide pour garder « Équipe 1 », « Équipe 2 »… Pour deux joueurs, écris « Marie / Paul ».',
+    mine_title:'Ma place', pick_team:'Coche « Nous » sur ton équipe dans la liste pour choisir ta place dans le tournoi.',
+    next_match:'Prochain match', play_next:'Jouer mon prochain match', stats_level:'Type de stats',
+    lv_points:'Comptage de points', lv_base:'Stats de base', lv_inter:'Stats intermédiaires', lv_avancees:'Stats avancées', lv_pro:'Stats pro',
+    waiting_opp:'Ton adversaire n\'est pas encore connu ({m}).', waiting_groups:'En attente de la fin des poules.',
+    out_poules:'Ton équipe n\'est pas qualifiée pour la phase finale.', out:'Ton équipe est éliminée.',
+    champion:'Tournoi gagné, bravo !', poules_done:'Tes matchs de poule sont terminés.',
+    schedule:'Programme', group:'Poule {g}', match_n:'Match {n}',
+    rank_group:'{r} · Poule {g}',
+    final:'Finale', semi:'Demi-finale', quarter:'Quart de finale', r16:'8e de finale', r32:'16e de finale', round_n:'Tour {n}',
+    finals:'Finale', semis:'Demi-finales', quarters:'Quarts de finale', r16s:'8es de finale', r32s:'16es de finale',
+    winner_of:'Vainqueur {m}', bye:'Exempt', play:'Jouer', result:'Résultat', result_title:'Résultat du match',
+    sets:'Sets (facultatif)', winner:'Vainqueur', clear:'Effacer', save:'Enregistrer', cancel:'Annuler', pick_winner:'Choisis le vainqueur.',
+    col_team:'Équipe', col_w:'V', col_l:'D', col_d:'Diff.',
+    delete_t:'Supprimer le tournoi', confirm_delete:'Supprimer ce tournoi ? Les matchs déjà enregistrés dans l\'historique sont conservés.',
+    reset_results:'Effacer tous les résultats', confirm_reset:'Effacer tous les résultats de ce tournoi ?',
+    rename:'Renommer', rename_prompt:'Nom du tournoi', open:'Ouvrir', progress:'{d}/{n} matchs', back_list:'Tournois',
+    fmt_poules:'Poules', fmt_pf:'Poules + phase finale', fmt_tab:'Tableau final', nteams:'{n} équipes',
+    saved_full:'Stockage plein : impossible d\'enregistrer.', result_in:'Résultat récupéré depuis le match.',
+    stats_hint:'Les stats avancées sont réservées aux abonnés.', vs:'contre'
+  },
+  en: {
+    home:'Home', view_tree:'Bracket', view_list:'List', tournaments:'Tournaments', new_tournament:'New tournament',
+    empty:'No tournament yet. Create one to follow your place, match after match.',
+    name:'Tournament name', fmt:'Format',
+    f_poules:'Round robin', f_poules_d:'Each team plays all the others in its group.',
+    f_pf:'Groups then knockout', f_pf_d:'Groups first, then the best teams go to a knockout bracket.',
+    f_tab:'Knockout bracket', f_tab_d:'Single elimination from the first match.',
+    teams_count:'Number of teams', groups_count:'Number of groups', qualif:'Qualified per group',
+    create:'Create tournament', preview:'{g} group(s): {sizes} teams',
+    err_groups:'Each group needs at least 2 teams.', err_qualif:'You need at least 2 qualified teams for the knockout stage.', err_teams:'You need at least 2 teams.',
+    default_name:'Tournament of {d}',
+    teams:'Teams', me:'Us', team_n:'Team {n}',
+    teams_hint:'Leave empty to keep "Team 1", "Team 2"… For two players, write "Mary / Paul".',
+    mine_title:'My place', pick_team:'Tick "Us" on your team in the list to pick your place in the tournament.',
+    next_match:'Next match', play_next:'Play my next match', stats_level:'Stats type',
+    lv_points:'Point counting', lv_base:'Basic stats', lv_inter:'Intermediate stats', lv_avancees:'Advanced stats', lv_pro:'Pro stats',
+    waiting_opp:'Your opponent is not known yet ({m}).', waiting_groups:'Waiting for the groups to finish.',
+    out_poules:'Your team did not qualify for the knockout stage.', out:'Your team is eliminated.',
+    champion:'Tournament won, congrats!', poules_done:'Your group matches are finished.',
+    schedule:'Schedule', group:'Group {g}', match_n:'Match {n}',
+    rank_group:'{r} · Group {g}',
+    final:'Final', semi:'Semi-final', quarter:'Quarter-final', r16:'Round of 16', r32:'Round of 32', round_n:'Round {n}',
+    finals:'Final', semis:'Semi-finals', quarters:'Quarter-finals', r16s:'Round of 16', r32s:'Round of 32',
+    winner_of:'Winner of {m}', bye:'Bye', play:'Play', result:'Result', result_title:'Match result',
+    sets:'Sets (optional)', winner:'Winner', clear:'Clear', save:'Save', cancel:'Cancel', pick_winner:'Pick the winner.',
+    col_team:'Team', col_w:'W', col_l:'L', col_d:'Diff.',
+    delete_t:'Delete tournament', confirm_delete:'Delete this tournament? Matches already saved in your history are kept.',
+    reset_results:'Clear all results', confirm_reset:'Clear all results of this tournament?',
+    rename:'Rename', rename_prompt:'Tournament name', open:'Open', progress:'{d}/{n} matches', back_list:'Tournaments',
+    fmt_poules:'Round robin', fmt_pf:'Groups + knockout', fmt_tab:'Knockout bracket', nteams:'{n} teams',
+    saved_full:'Storage full: cannot save.', result_in:'Result imported from the match.',
+    stats_hint:'Advanced stats are for subscribers.', vs:'vs'
+  },
+  pt: {
+    home:'Início', view_tree:'Chaveamento', view_list:'Lista', tournaments:'Torneios', new_tournament:'Novo torneio',
+    empty:'Nenhum torneio por enquanto. Crie um para acompanhar sua posição, jogo após jogo.',
+    name:'Nome do torneio', fmt:'Formato',
+    f_poules:'Grupos', f_poules_d:'Cada equipe joga contra todas as outras do seu grupo.',
+    f_pf:'Grupos e fase final', f_pf_d:'Grupos primeiro, depois os melhores vão para o mata-mata.',
+    f_tab:'Mata-mata', f_tab_d:'Eliminação direta desde o primeiro jogo.',
+    teams_count:'Número de equipes', groups_count:'Número de grupos', qualif:'Classificados por grupo',
+    create:'Criar torneio', preview:'{g} grupo(s): {sizes} equipes',
+    err_groups:'Cada grupo precisa de pelo menos 2 equipes.', err_qualif:'São necessários pelo menos 2 classificados para a fase final.', err_teams:'São necessárias pelo menos 2 equipes.',
+    default_name:'Torneio de {d}',
+    teams:'Equipes', me:'Nós', team_n:'Equipe {n}',
+    teams_hint:'Deixe vazio para manter "Equipe 1", "Equipe 2"… Para dois jogadores, escreva "Maria / Paulo".',
+    mine_title:'Minha posição', pick_team:'Marque "Nós" na sua equipe da lista para escolher sua posição no torneio.',
+    next_match:'Próximo jogo', play_next:'Jogar meu próximo jogo', stats_level:'Tipo de estatísticas',
+    lv_points:'Contagem de pontos', lv_base:'Estatísticas básicas', lv_inter:'Estatísticas intermediárias', lv_avancees:'Estatísticas avançadas', lv_pro:'Estatísticas pro',
+    waiting_opp:'Seu adversário ainda não é conhecido ({m}).', waiting_groups:'Aguardando o fim dos grupos.',
+    out_poules:'Sua equipe não se classificou para a fase final.', out:'Sua equipe foi eliminada.',
+    champion:'Torneio ganho, parabéns!', poules_done:'Seus jogos de grupo terminaram.',
+    schedule:'Programação', group:'Grupo {g}', match_n:'Jogo {n}',
+    rank_group:'{r} · Grupo {g}',
+    final:'Final', semi:'Semifinal', quarter:'Quartas de final', r16:'Oitavas de final', r32:'16-avos de final', round_n:'Rodada {n}',
+    finals:'Final', semis:'Semifinais', quarters:'Quartas de final', r16s:'Oitavas de final', r32s:'16-avos de final',
+    winner_of:'Vencedor de {m}', bye:'Folga', play:'Jogar', result:'Resultado', result_title:'Resultado do jogo',
+    sets:'Sets (opcional)', winner:'Vencedor', clear:'Limpar', save:'Salvar', cancel:'Cancelar', pick_winner:'Escolha o vencedor.',
+    col_team:'Equipe', col_w:'V', col_l:'D', col_d:'Dif.',
+    delete_t:'Excluir torneio', confirm_delete:'Excluir este torneio? Os jogos já salvos no histórico são mantidos.',
+    reset_results:'Limpar todos os resultados', confirm_reset:'Limpar todos os resultados deste torneio?',
+    rename:'Renomear', rename_prompt:'Nome do torneio', open:'Abrir', progress:'{d}/{n} jogos', back_list:'Torneios',
+    fmt_poules:'Grupos', fmt_pf:'Grupos + fase final', fmt_tab:'Mata-mata', nteams:'{n} equipes',
+    saved_full:'Armazenamento cheio: não foi possível salvar.', result_in:'Resultado importado do jogo.',
+    stats_hint:'As estatísticas avançadas são para assinantes.', vs:'contra'
+  }
+};
+let lang = 'fr';
+try { lang = localStorage.getItem('beachstats_lang') || 'fr'; } catch (e) {}
+if (!I18N[lang]) lang = 'fr';
+function T(k, v) {
+  let s = (I18N[lang] && I18N[lang][k] !== undefined) ? I18N[lang][k] : (I18N.fr[k] !== undefined ? I18N.fr[k] : k);
+  if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]);
+  return s;
+}
+function ord(r) {
+  if (lang === 'en') { const s = ['th', 'st', 'nd', 'rd'], v = r % 100; return r + (s[(v - 20) % 10] || s[v] || s[0]); }
+  if (lang === 'pt') return r + 'º';
+  return r === 1 ? '1er' : r + 'e';
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const isNum = x => typeof x === 'number' && isFinite(x);
+const groupLabel = g => String.fromCharCode(65 + g);
+
+// ── stockage ────────────────────────────────────────────────────────────
+function loadAll() {
+  try { const a = JSON.parse(localStorage.getItem(LS_KEY)); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+let data = loadAll();
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(data)); return true; }
+  catch (e) { toast(T('saved_full')); return false; }
+}
+function toast(msg) {
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 3200);
+}
+const getT = id => data.find(t => t.id === id);
+
+// ── noms ────────────────────────────────────────────────────────────────
+function teamName(t, id) {
+  const i = t.teams.findIndex(x => x.id === id);
+  if (i < 0) return '?';
+  return (t.teams[i].name || '').trim() || T('team_n', { n: i + 1 });
+}
+
+// ── structure : poules ──────────────────────────────────────────────────
+function groupsOf(t) {
+  if (t.format === 'tableau') return [];
+  const G = Math.max(1, t.nGroups | 0);
+  const gs = Array.from({ length: G }, () => []);
+  t.teams.forEach((tm, i) => gs[i % G].push(tm.id));
+  return gs;
+}
+function roundRobin(ids) {
+  const a = ids.slice(); if (a.length % 2) a.push(null);
+  const n = a.length, rounds = [];
+  for (let r = 0; r < n - 1; r++) {
+    const rd = [];
+    for (let i = 0; i < n / 2; i++) { const x = a[i], y = a[n - 1 - i]; if (x && y) rd.push([x, y]); }
+    rounds.push(rd);
+    a.splice(1, 0, a.pop());
+  }
+  return rounds;
+}
+function groupMatches(g, ids) {
+  const out = [];
+  roundRobin(ids).forEach(rd => rd.forEach(([x, y]) => {
+    out.push({ id: 'P' + g + ':' + x + ':' + y, kind: 'poule', g, n: out.length + 1, a: { team: x }, b: { team: y } });
+  }));
+  return out;
+}
+function standings(t, ids, ms) {
+  const row = {};
+  ids.forEach(id => { row[id] = { id, w: 0, l: 0, d: 0 }; });
+  ms.forEach(m => {
+    const r = t.results[m.id]; if (!r) return;
+    const A = row[m.a.team], B = row[m.b.team]; if (!A || !B) return;
+    const aw = r.w === 'A';
+    (aw ? A : B).w++; (aw ? B : A).l++;
+    if (isNum(r.sa) && isNum(r.sb)) { A.d += r.sa - r.sb; B.d += r.sb - r.sa; }
+  });
+  return ids.map(id => row[id]).sort((x, y) => (y.w - x.w) || (y.d - x.d) || (ids.indexOf(x.id) - ids.indexOf(y.id)));
+}
+
+// ── structure : tableau final ───────────────────────────────────────────
+function seedOrder(size) {
+  let o = [1];
+  while (o.length < size) { const n = o.length * 2; o = o.flatMap(x => [x, n + 1 - x]); }
+  return o;
+}
+function entrants(t) {
+  if (t.format === 'tableau') return t.teams.map(tm => ({ team: tm.id }));
+  const gs = groupsOf(t), q = t.qualif | 0, out = [];
+  for (let r = 0; r < q; r++) gs.forEach((ids, g) => { if (ids.length > r) out.push({ ref: { g, r } }); });
+  return out;
+}
+function bracketOf(t) {
+  if (t.format === 'poules') return { rounds: [], nR: 0 };
+  const ent = entrants(t), n = ent.length;
+  if (n < 2) return { rounds: [], nR: 0 };
+  let size = 1; while (size < n) size *= 2;
+  const order = seedOrder(size), nR = Math.log2(size), rounds = [];
+  const first = [];
+  for (let m = 0; m < size / 2; m++) {
+    const sa = order[2 * m], sb = order[2 * m + 1];
+    first.push({ id: 'K0-' + m, kind: 'ko', round: 0, idx: m, a: sa <= n ? ent[sa - 1] : { bye: true }, b: sb <= n ? ent[sb - 1] : { bye: true } });
+  }
+  rounds.push(first);
+  for (let r = 1; r < nR; r++) {
+    const cur = [];
+    for (let m = 0; m < (size >> (r + 1)); m++) cur.push({ id: 'K' + r + '-' + m, kind: 'ko', round: r, idx: m, a: { win: 'K' + (r - 1) + '-' + (2 * m) }, b: { win: 'K' + (r - 1) + '-' + (2 * m + 1) } });
+    rounds.push(cur);
+  }
+  return { rounds, nR };
+}
+function roundTitle(nR, r) {
+  const rem = nR - r;
+  return rem === 1 ? T('finals') : rem === 2 ? T('semis') : rem === 3 ? T('quarters') : rem === 4 ? T('r16s') : rem === 5 ? T('r32s') : T('round_n', { n: r + 1 });
+}
+function koLabel(nR, m) {
+  const rem = nR - m.round;
+  if (rem === 1) return T('final');
+  const base = rem === 2 ? T('semi') : rem === 3 ? T('quarter') : rem === 4 ? T('r16') : rem === 5 ? T('r32') : T('round_n', { n: m.round + 1 });
+  return base + ' ' + (m.idx + 1);
+}
+
+// ── calcul complet de l'état d'un tournoi ───────────────────────────────
+function compute(t) {
+  if (!t.results) t.results = {};
+  const groups = groupsOf(t).map((ids, g) => {
+    const ms = groupMatches(g, ids);
+    const done = ms.length > 0 && ms.every(m => t.results[m.id]);
+    return { g, ids, ms, done: ids.length < 2 ? true : done, table: standings(t, ids, ms) };
+  });
+  const br = bracketOf(t);
+  const byId = {};
+  groups.forEach(G => G.ms.forEach(m => { byId[m.id] = m; }));
+  br.rounds.forEach(rd => rd.forEach(m => { byId[m.id] = m; }));
+  const cache = {};
+  function label(m) {
+    if (m.kind === 'poule') return T('group', { g: groupLabel(m.g) }) + ' · ' + T('match_n', { n: m.n });
+    return koLabel(br.nR, m);
+  }
+  function res(src) {
+    if (src.team) return { k: 'team', id: src.team };
+    if (src.bye) return { k: 'bye' };
+    if (src.ref) {
+      const G = groups[src.ref.g];
+      if (G && G.done && G.table[src.ref.r]) return { k: 'team', id: G.table[src.ref.r].id };
+      return { k: 'wait', label: T('rank_group', { r: ord(src.ref.r + 1), g: groupLabel(src.ref.g) }) };
+    }
+    if (src.win) return winnerOf(src.win);
+    return { k: 'wait', label: '?' };
+  }
+  function winnerOf(id) {
+    if (cache[id]) return cache[id];
+    const m = byId[id]; let out;
+    if (!m) out = { k: 'wait', label: '?' };
+    else {
+      const a = res(m.a), b = res(m.b);
+      if (a.k === 'bye' && b.k === 'bye') out = { k: 'bye' };
+      else if (a.k === 'bye') out = b;
+      else if (b.k === 'bye') out = a;
+      else if (a.k === 'team' && b.k === 'team') {
+        const r = t.results[id];
+        out = r ? { k: 'team', id: r.w === 'A' ? a.id : b.id } : { k: 'wait', label: T('winner_of', { m: label(m) }) };
+      } else out = { k: 'wait', label: T('winner_of', { m: label(m) }) };
+    }
+    cache[id] = out; return out;
+  }
+  return { groups, br, byId, res, winnerOf, label };
+}
+function prune(t) {
+  let changed = true, guard = 0;
+  while (changed && guard++ < 50) {
+    changed = false;
+    const C = compute(t);
+    C.br.rounds.forEach(rd => rd.forEach(m => {
+      const r = t.results[m.id]; if (!r) return;
+      const a = C.res(m.a), b = C.res(m.b);
+      if (!(a.k === 'team' && b.k === 'team') || r.ta !== a.id || r.tb !== b.id) { delete t.results[m.id]; changed = true; }
+    }));
+  }
+}
+
+// ── "ma place" : prochain match de mon équipe ───────────────────────────
+function nextFor(t, C, teamId) {
+  for (const G of C.groups) {
+    if (!G.ids.includes(teamId)) continue;
+    const m = G.ms.find(m => !t.results[m.id] && (m.a.team === teamId || m.b.team === teamId));
+    if (m) return { m };
+  }
+  if (t.format === 'poules') return { msg: 'poules_done' };
+  let found = false;
+  for (const rd of C.br.rounds) for (const m of rd) {
+    const a = C.res(m.a), b = C.res(m.b);
+    const mine = (a.k === 'team' && a.id === teamId) || (b.k === 'team' && b.id === teamId);
+    if (!mine) continue;
+    found = true;
+    if (a.k === 'bye' || b.k === 'bye') continue;
+    if (a.k === 'team' && b.k === 'team') {
+      if (!t.results[m.id]) return { m };
+      const w = C.winnerOf(m.id);
+      if (!(w.k === 'team' && w.id === teamId)) return { msg: 'out' };
+    } else {
+      return { msg: 'waiting_opp', m };
+    }
+  }
+  if (found) return { msg: 'champion' };
+  if (t.format === 'poules_finale' && !C.groups.every(G => G.done)) return { msg: 'waiting_groups' };
+  return { msg: 'out_poules' };
+}
+
+// ── récupération automatique des résultats depuis l'historique ──────────
+function importResults(t) {
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem('beachstats_history')) || []; } catch (e) {}
+  if (!Array.isArray(hist) || !t.launch) return false;
+  let changed = false;
+  hist.filter(r => r && r.tournament && r.tournament.id === t.id)
+    .sort((x, y) => x.id - y.id)
+    .forEach(r => {
+      const id = r.tournament.match, L = t.launch[id];
+      if (!L) return;
+      const C = compute(t), m = C.byId[id]; if (!m) return;
+      const a = C.res(m.a), b = C.res(m.b);
+      if (!(a.k === 'team' && b.k === 'team')) return;
+      const old = t.results[id];
+      if (old && !(old.auto && r.id > old.histId)) return;
+      const winTeam = r.winner === r.nameA ? L.a : L.b;
+      const parts = String(r.sets || '0-0').split('-').map(Number);
+      const s1 = parts[0] || 0, s2 = parts[1] || 0;
+      const sameOrder = L.a === a.id;
+      t.results[id] = { w: winTeam === a.id ? 'A' : 'B', sa: sameOrder ? s1 : s2, sb: sameOrder ? s2 : s1, ta: a.id, tb: b.id, auto: true, histId: r.id };
+      changed = true;
+    });
+  if (changed) { prune(t); save(); }
+  return changed;
+}
+
+// ── lancement d'un match dans l'appli de stats ──────────────────────────
+const LEVELS = { points: '/points', base: '/base', intermediaire: '/intermediaire', avancees: '/avancees', pro: '/pro' };
+function splitPlayers(name) {
+  const parts = String(name || '').split(/\s*(?:\/|&|\+| et | and | e )\s*/i).map(s => s.trim()).filter(Boolean);
+  return parts.length === 2 ? parts : null;
+}
+function playMatch(id) {
+  const t = cur; if (!t) return;
+  const C = compute(t), m = C.byId[id]; if (!m) return;
+  let a = C.res(m.a), b = C.res(m.b);
+  if (!(a.k === 'team' && b.k === 'team')) return;
+  let idA = a.id, idB = b.id;
+  if (t.mine && idB === t.mine) { const x = idA; idA = idB; idB = x; }
+  if (!t.launch) t.launch = {};
+  t.launch[id] = { a: idA, b: idB };
+  save();
+  let last = {};
+  try { last = JSON.parse(localStorage.getItem('beachstats_last_names')) || {}; } catch (e) {}
+  const mineIsA = !!t.mine && idA === t.mine;
+  const nmA = teamName(t, idA), nmB = teamName(t, idB);
+  const defs = { j1: 'Joueur 1', j2: 'Joueur 2', j3: 'Joueur 3', j4: 'Joueur 4' };
+  const own = k => (last[k] && last[k] !== defs[k]) ? last[k] : defs[k];
+  let pA = splitPlayers(nmA), pB = splitPlayers(nmB);
+  const j = {};
+  if (pA) { j.j1 = pA[0]; j.j2 = pA[1]; } else if (mineIsA) { j.j1 = own('j1'); j.j2 = own('j2'); } else { j.j1 = defs.j1; j.j2 = defs.j2; }
+  if (pB) { j.j3 = pB[0]; j.j4 = pB[1]; } else { j.j3 = defs.j3; j.j4 = defs.j4; }
+  const mode = last.mode || 'joueur';
+  const matchName = (C.label(m) + ' · ' + t.name).slice(0, 60);
+  const path = LEVELS[t.page] || LEVELS.avancees;
+  const q = new URLSearchParams({
+    j1: j.j1, j2: j.j2, j3: j.j3, j4: j.j4, mode,
+    teamA: nmA.slice(0, 24), teamB: nmB.slice(0, 24),
+    matchName, tid: t.id, tmatch: id
+  });
+  window.location.href = path + '?' + q.toString();
+}
+
+// ═══════════════ interface ═══════════════
+let cur = null;          // tournoi ouvert
+const app = document.getElementById('app');
+
+function route(keep) {
+  data = loadAll();
+  const h = decodeURIComponent((location.hash || '').replace(/^#/, ''));
+  document.getElementById('homeTxt').textContent = T('home');
+  if (h === 'new') { cur = null; renderCreate(); return; }
+  const t = h && getT(h);
+  if (t) { cur = t; importResults(t); renderDetail(keep === true); return; }
+  cur = null; renderList();
+}
+window.addEventListener('hashchange', () => route(false));
+window.addEventListener('pageshow', () => route(true));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && cur) route(true); });
+
+function fmtName(f) { return f === 'poules' ? T('fmt_poules') : f === 'poules_finale' ? T('fmt_pf') : T('fmt_tab'); }
+function totalMatches(t) { const C = compute(t); return Object.keys(C.byId).filter(id => { const m = C.byId[id]; const a = C.res(m.a), b = C.res(m.b); return !(a.k === 'bye' || b.k === 'bye'); }).length; }
+function doneMatches(t) { return Object.keys(t.results || {}).length; }
+
+function renderList() {
+  window.scrollTo(0, 0);
+  app.innerHTML = `<h1>${esc(T('tournaments'))}</h1>
+    <a class="btn primary" href="#new" style="margin-top:.8rem"><i class="ti ti-plus"></i>${esc(T('new_tournament'))}</a>
+    ${data.length ? data.slice().sort((a, b) => b.created - a.created).map(t => {
+      const tot = totalMatches(t), d = doneMatches(t), pct = tot ? Math.min(100, Math.round(100 * d / tot)) : 0;
+      return `<a class="tcard" href="#${encodeURIComponent(t.id)}"><b>${esc(t.name)}</b><span>${esc(fmtName(t.format))} · ${esc(T('nteams', { n: t.teams.length }))} · ${esc(T('progress', { d, n: tot }))}</span><div class="bar"><i style="width:${pct}%"></i></div></a>`;
+    }).join('') : `<p class="sub" style="margin-top:1.2rem">${esc(T('empty'))}</p>`}`;
+}
+
+// ── création ────────────────────────────────────────────────────────────
+function groupSizes(n, g) {
+  const s = Array.from({ length: g }, () => 0);
+  for (let i = 0; i < n; i++) s[i % g]++;
+  return s;
+}
+function renderCreate() {
+  window.scrollTo(0, 0);
+  const d = new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : lang === 'pt' ? 'pt-BR' : 'fr-FR', { day: 'numeric', month: 'long' });
+  app.innerHTML = `<a class="back" href="#" style="display:inline-flex;margin-top:.3rem"><i class="ti ti-chevron-left"></i><span>${esc(T('back_list'))}</span></a>
+  <h1>${esc(T('new_tournament'))}</h1>
+  <div class="card">
+    <div class="field"><label class="l">${esc(T('name'))}</label><input type="text" id="cName" maxlength="40" autocomplete="off" value="${esc(T('default_name', { d }))}"></div>
+    <div class="field"><label class="l">${esc(T('fmt'))}</label>
+      <div class="fmt" id="cFmt">
+        <label class="on"><input type="radio" name="fmt" value="poules_finale" checked><span><b>${esc(T('f_pf'))}</b><small>${esc(T('f_pf_d'))}</small></span></label>
+        <label><input type="radio" name="fmt" value="poules"><span><b>${esc(T('f_poules'))}</b><small>${esc(T('f_poules_d'))}</small></span></label>
+        <label><input type="radio" name="fmt" value="tableau"><span><b>${esc(T('f_tab'))}</b><small>${esc(T('f_tab_d'))}</small></span></label>
+      </div></div>
+    <div class="field"><label class="l">${esc(T('teams_count'))}</label>
+      <div class="stepper"><button type="button" onclick="stepVal('cTeams',-1)">−</button><input type="number" id="cTeams" min="2" max="32" value="8" inputmode="numeric"><button type="button" onclick="stepVal('cTeams',1)">+</button></div></div>
+    <div id="cGroupBox">
+      <div class="row2">
+        <div class="field"><label class="l">${esc(T('groups_count'))}</label>
+          <div class="stepper"><button type="button" onclick="stepVal('cGroups',-1)">−</button><input type="number" id="cGroups" min="1" max="8" value="2" inputmode="numeric"><button type="button" onclick="stepVal('cGroups',1)">+</button></div></div>
+        <div class="field" id="cQualifBox"><label class="l">${esc(T('qualif'))}</label>
+          <div class="stepper"><button type="button" onclick="stepVal('cQualif',-1)">−</button><input type="number" id="cQualif" min="1" max="8" value="2" inputmode="numeric"><button type="button" onclick="stepVal('cQualif',1)">+</button></div></div>
+      </div>
+      <p class="hint" id="cPreview"></p>
+    </div>
+    <p class="err" id="cErr"></p>
+    <button class="btn primary" onclick="createTournament()"><i class="ti ti-check"></i>${esc(T('create'))}</button>
+  </div>`;
+  document.querySelectorAll('#cFmt input').forEach(r => r.addEventListener('change', () => { updateCreate(); }));
+  ['cTeams', 'cGroups', 'cQualif'].forEach(id => document.getElementById(id).addEventListener('input', () => updateCreate(id === 'cTeams')));
+  updateCreate(true);
+}
+function stepVal(id, dlt) {
+  const el = document.getElementById(id);
+  const v = (parseInt(el.value, 10) || 0) + dlt;
+  el.value = Math.max(+el.min, Math.min(+el.max, v));
+  updateCreate(id === 'cTeams');
+}
+function readCreate() {
+  const fmt = document.querySelector('#cFmt input:checked').value;
+  const n = Math.max(2, Math.min(32, parseInt(document.getElementById('cTeams').value, 10) || 0));
+  const g = Math.max(1, Math.min(8, parseInt(document.getElementById('cGroups').value, 10) || 1));
+  const q = Math.max(1, Math.min(8, parseInt(document.getElementById('cQualif').value, 10) || 1));
+  return { fmt, n, g, q };
+}
+function updateCreate(teamsChanged) {
+  document.querySelectorAll('#cFmt label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+  const fmt = document.querySelector('#cFmt input:checked').value;
+  const nEl = document.getElementById('cTeams'), gEl = document.getElementById('cGroups'), qEl = document.getElementById('cQualif');
+  if (teamsChanged) {
+    const n = Math.max(2, Math.min(32, parseInt(nEl.value, 10) || 2));
+    gEl.value = Math.max(1, Math.round(n / 4));
+  }
+  document.getElementById('cGroupBox').style.display = fmt === 'tableau' ? 'none' : '';
+  document.getElementById('cQualifBox').style.display = fmt === 'poules_finale' ? '' : 'none';
+  const { n, g } = readCreate();
+  const sizes = groupSizes(n, Math.min(g, n));
+  document.getElementById('cPreview').textContent = T('preview', { g: Math.min(g, n), sizes: sizes.join(' / ') });
+  document.getElementById('cErr').textContent = '';
+}
+function createTournament() {
+  const { fmt, n, g, q } = readCreate();
+  const err = document.getElementById('cErr');
+  if (n < 2) { err.textContent = T('err_teams'); return; }
+  if (fmt !== 'tableau') {
+    if (Math.floor(n / g) < 2) { err.textContent = T('err_groups'); return; }
+    if (fmt === 'poules_finale') {
+      const minSize = Math.floor(n / g);
+      if (q > minSize) { err.textContent = T('err_qualif'); return; }
+      if (g * q < 2) { err.textContent = T('err_qualif'); return; }
+    }
+  }
+  const name = (document.getElementById('cName').value || '').trim().slice(0, 40) || 'Tournoi';
+  const t = {
+    id: uid(), name, format: fmt, nGroups: fmt === 'tableau' ? 0 : g, qualif: fmt === 'poules_finale' ? q : 0,
+    teams: Array.from({ length: n }, (_, i) => ({ id: 't' + (i + 1), name: '' })),
+    mine: null, page: 'avancees', results: {}, launch: {}, created: Date.now()
+  };
+  data.push(t);
+  if (!save()) { data.pop(); return; }
+  location.hash = '#' + encodeURIComponent(t.id);
+}
+
+// ── détail d'un tournoi ─────────────────────────────────────────────────
+function renderDetail(keepScroll) {
+  const t = cur; if (!t) return;
+  const y = window.scrollY;
+  const tot = totalMatches(t);
+  app.innerHTML = `
+    <a class="back" href="#" style="display:inline-flex;margin-top:.3rem"><i class="ti ti-chevron-left"></i><span>${esc(T('back_list'))}</span></a>
+    <h1>${esc(t.name)}</h1>
+    <p class="sub">${esc(fmtName(t.format))} · ${esc(T('nteams', { n: t.teams.length }))} · <span id="progTxt"></span>
+      <a href="javascript:void(0)" onclick="renameTournament()" style="color:var(--gold);margin-left:6px">${esc(T('rename'))}</a></p>
+    <div class="card" id="mineCard"></div>
+    <div class="card"><h2><i class="ti ti-users"></i>${esc(T('teams'))}</h2>
+      <div id="teamList">${t.teams.map((tm, i) => `<div class="team-row">
+        <label class="me ${t.mine === tm.id ? 'on' : ''}"><input type="radio" name="mine" ${t.mine === tm.id ? 'checked' : ''} onchange="setMine('${tm.id}')">${esc(T('me'))}</label>
+        <input type="text" maxlength="30" autocomplete="off" spellcheck="false" data-id="${tm.id}" placeholder="${esc(T('team_n', { n: i + 1 }))}" value="${esc(tm.name)}">
+      </div>`).join('')}</div>
+      <p class="hint">${esc(T('teams_hint'))}</p>
+    </div>
+    <div id="sched"></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn" onclick="resetResults()"><i class="ti ti-eraser"></i>${esc(T('reset_results'))}</button>
+      <button class="btn danger" onclick="deleteTournament()"><i class="ti ti-trash"></i>${esc(T('delete_t'))}</button>
+    </div>`;
+  document.querySelectorAll('#teamList input[type=text]').forEach(inp => inp.addEventListener('input', () => {
+    const tm = t.teams.find(x => x.id === inp.dataset.id); if (!tm) return;
+    tm.name = inp.value.slice(0, 30); save(); refresh();
+  }));
+  refresh();
+  if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
+}
+function refresh() {
+  const t = cur; if (!t) return;
+  const tot = totalMatches(t);
+  const p = document.getElementById('progTxt'); if (p) p.textContent = T('progress', { d: doneMatches(t), n: tot });
+  renderMine(); renderSched();
+}
+
+function setMine(id) {
+  cur.mine = id; save();
+  document.querySelectorAll('#teamList .me').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+  refresh();
+}
+function setLevel(v) { cur.page = v; save(); }
+function renameTournament() {
+  const v = prompt(T('rename_prompt'), cur.name);
+  if (v && v.trim()) { cur.name = v.trim().slice(0, 40); save(); renderDetail(true); }
+}
+function resetResults() {
+  if (!confirm(T('confirm_reset'))) return;
+  cur.results = {}; save(); refresh();
+}
+function deleteTournament() {
+  if (!confirm(T('confirm_delete'))) return;
+  data = data.filter(x => x.id !== cur.id); save(); location.hash = '';
+}
+
+function renderMine() {
+  const t = cur, el = document.getElementById('mineCard'); if (!el) return;
+  const C = compute(t);
+  let body = '';
+  if (!t.mine) body = `<div class="msg">${esc(T('pick_team'))}</div>`;
+  else {
+    const nx = nextFor(t, C, t.mine);
+    if (nx.m) {
+      const a = C.res(nx.m.a), b = C.res(nx.m.b);
+      const opp = (a.k === 'team' && a.id === t.mine) ? b : a;
+      body = `<div class="next"><small>${esc(T('next_match'))}</small><b>${esc(C.label(nx.m))}</b><br>${esc(teamName(t, t.mine))} ${esc(T('vs'))} ${esc(opp.k === 'team' ? teamName(t, opp.id) : opp.label || '')}</div>
+        <button class="btn primary" onclick="playMatch('${nx.m.id}')"><i class="ti ti-player-play"></i>${esc(T('play_next'))}</button>`;
+    } else if (nx.msg === 'waiting_opp') {
+      body = `<div class="msg">${esc(T('waiting_opp', { m: C.label(nx.m) }))}</div>`;
+    } else {
+      body = `<div class="msg">${esc(T(nx.msg))}</div>`;
+    }
+  }
+  const sel = k => (t.page || 'avancees') === k ? 'selected' : '';
+  el.innerHTML = `<h2><i class="ti ti-flag"></i>${esc(T('mine_title'))}</h2>${body}
+    <div class="field" style="margin:.9rem 0 0"><label class="l">${esc(T('stats_level'))}</label>
+      <select onchange="setLevel(this.value)">
+        <option value="points" ${sel('points')}>${esc(T('lv_points'))}</option>
+        <option value="base" ${sel('base')}>${esc(T('lv_base'))}</option>
+        <option value="intermediaire" ${sel('intermediaire')}>${esc(T('lv_inter'))}</option>
+        <option value="avancees" ${sel('avancees')}>${esc(T('lv_avancees'))}</option>
+        <option value="pro" ${sel('pro')}>${esc(T('lv_pro'))}</option>
+      </select></div>`;
+}
+
+function srcName(t, r) {
+  if (r.k === 'team') return teamName(t, r.id);
+  if (r.k === 'bye') return T('bye');
+  return r.label || '?';
+}
+function matchCard(t, C, m) {
+  const a = C.res(m.a), b = C.res(m.b);
+  const bye = a.k === 'bye' || b.k === 'bye';
+  const playable = a.k === 'team' && b.k === 'team';
+  const r = t.results[m.id];
+  const mine = t.mine && ((a.k === 'team' && a.id === t.mine) || (b.k === 'team' && b.id === t.mine));
+  const line = (src, side) => {
+    const isWin = r && r.w === side;
+    const sc = r ? (isNum(side === 'A' ? r.sa : r.sb) ? (side === 'A' ? r.sa : r.sb) : (isWin ? '✓' : '')) : '';
+    const cls = (isWin ? 'win ' : '') + (src.k === 'wait' ? 'pend ' : '') + (src.k === 'team' && src.id === t.mine ? 'me' : '');
+    return `<div class="m-line ${cls}"><span>${esc(srcName(t, src))}</span><b>${esc(sc)}</b></div>`;
+  };
+  const acts = playable ? `${r ? '' : `<button class="btn small primary" onclick="playMatch('${m.id}')"><i class="ti ti-player-play"></i>${esc(T('play'))}</button>`}<button class="btn small" onclick="openResult('${m.id}')"><i class="ti ti-pencil"></i>${esc(T('result'))}</button>` : '';
+  return `<div class="m ${mine ? 'mine' : ''} ${bye ? 'bye' : ''}"><div class="m-top"><span class="m-label">${esc(C.label(m))}</span><span class="m-actions">${acts}</span></div>${line(a, 'A')}${line(b, 'B')}</div>`;
+}
+function getView() { try { return localStorage.getItem('beachstats_tourney_view') === 'list' ? 'list' : 'tree'; } catch (e) { return 'tree'; } }
+function setView(v) { try { localStorage.setItem('beachstats_tourney_view', v); } catch (e) {} renderSched(); }
+function treeCard(t, C, m) {
+  const a = C.res(m.a), b = C.res(m.b);
+  const bye = a.k === 'bye' || b.k === 'bye';
+  const playable = a.k === 'team' && b.k === 'team';
+  const r = t.results[m.id];
+  const mine = t.mine && ((a.k === 'team' && a.id === t.mine) || (b.k === 'team' && b.id === t.mine));
+  const line = (src, side) => {
+    const isWin = r && r.w === side;
+    const sc = r ? (isNum(side === 'A' ? r.sa : r.sb) ? (side === 'A' ? r.sa : r.sb) : (isWin ? '✓' : '')) : '';
+    const cls = (isWin ? 'win ' : '') + (src.k === 'wait' ? 'pend ' : '') + (src.k === 'team' && src.id === t.mine ? 'me' : '');
+    return `<div class="m-line ${cls}"><span>${esc(srcName(t, src))}</span><b>${esc(sc)}</b></div>`;
+  };
+  const acts = playable ? `<div class="bm-act">${r ? '' : `<button class="go" onclick="playMatch('${m.id}')" title="${esc(T('play'))}">▶</button>`}<button onclick="openResult('${m.id}')" title="${esc(T('result'))}">✎</button></div>` : '';
+  return `<div class="bm ${mine ? 'mine' : ''} ${bye ? 'bye' : ''}"><div class="bm-lbl">${esc(C.label(m))}</div>${line(a, 'A')}${line(b, 'B')}${acts}</div>`;
+}
+function bracketTree(t, C) {
+  const nR = C.br.nR;
+  return '<div class="bracket">' + C.br.rounds.map((rd, r) => {
+    let inner = '';
+    if (r < nR - 1) { for (let i = 0; i < rd.length; i += 2) inner += `<div class="pair"><div class="slot">${treeCard(t, C, rd[i])}</div><div class="slot">${treeCard(t, C, rd[i + 1])}</div></div>`; }
+    else inner = rd.map(m => `<div class="slot">${treeCard(t, C, m)}</div>`).join('');
+    return `<div class="bcol"><div class="btitle">${esc(roundTitle(nR, r))}</div><div class="bbody">${inner}</div></div>`;
+  }).join('') + '</div>';
+}
+function renderSched() {
+  const t = cur, el = document.getElementById('sched'); if (!el) return;
+  const C = compute(t);
+  let html = `<div class="card"><h2><i class="ti ti-tournament"></i>${esc(T('schedule'))}</h2>`;
+  C.groups.forEach(G => {
+    html += `<div class="gtitle">${esc(T('group', { g: groupLabel(G.g) }))}</div>
+      <table class="std"><thead><tr><th>#</th><th>${esc(T('col_team'))}</th><th>${esc(T('col_w'))}</th><th>${esc(T('col_l'))}</th><th>${esc(T('col_d'))}</th></tr></thead><tbody>
+      ${G.table.map((row, i) => `<tr class="${t.format === 'poules_finale' && i < (t.qualif | 0) ? 'q ' : ''}${row.id === t.mine ? 'me' : ''}"><td>${i + 1}</td><td>${esc(teamName(t, row.id))}</td><td>${row.w}</td><td>${row.l}</td><td>${row.d > 0 ? '+' : ''}${row.d}</td></tr>`).join('')}
+      </tbody></table>${G.ms.map(m => matchCard(t, C, m)).join('')}`;
+  });
+  if (C.br.rounds.length) {
+    const v = getView();
+    html += `<div class="viewtog" style="margin-top:1rem"><button class="${v === 'tree' ? 'on' : ''}" onclick="setView('tree')">${esc(T('view_tree'))}</button><button class="${v === 'list' ? 'on' : ''}" onclick="setView('list')">${esc(T('view_list'))}</button></div>`;
+    if (v === 'tree') html += bracketTree(t, C);
+    else C.br.rounds.forEach((rd, r) => {
+      html += `<div class="rtitle">${esc(roundTitle(C.br.nR, r))}</div>${rd.map(m => matchCard(t, C, m)).join('')}`;
+    });
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+// ── saisie manuelle d'un résultat ───────────────────────────────────────
+function openResult(id) {
+  const t = cur, C = compute(t), m = C.byId[id]; if (!m) return;
+  const a = C.res(m.a), b = C.res(m.b); if (!(a.k === 'team' && b.k === 'team')) return;
+  const r = t.results[id] || {};
+  let pick = r.w || null;
+  const host = document.getElementById('modalHost');
+  host.innerHTML = `<div class="modal" id="resModal"><div class="modal-box">
+    <h3>${esc(T('result_title'))}</h3><p class="sub" style="margin-bottom:.6rem">${esc(C.label(m))}</p>
+    <div class="hint" style="margin:0 0 6px">${esc(T('sets'))}</div>
+    <div class="scorerow"><span>${esc(teamName(t, a.id))}</span><input type="number" id="rsa" min="0" max="9" inputmode="numeric" value="${isNum(r.sa) ? r.sa : ''}"></div>
+    <div class="scorerow"><span>${esc(teamName(t, b.id))}</span><input type="number" id="rsb" min="0" max="9" inputmode="numeric" value="${isNum(r.sb) ? r.sb : ''}"></div>
+    <div class="hint" style="margin:.6rem 0 0">${esc(T('winner'))}</div>
+    <div class="winpick"><button type="button" id="wA" class="${pick === 'A' ? 'on' : ''}">${esc(teamName(t, a.id))}</button><button type="button" id="wB" class="${pick === 'B' ? 'on' : ''}">${esc(teamName(t, b.id))}</button></div>
+    <p class="err" id="rErr"></p>
+    <div class="actions"><button class="btn small" style="flex:1" id="rCancel">${esc(T('cancel'))}</button><button class="btn small danger" id="rClear">${esc(T('clear'))}</button><button class="btn small primary" style="flex:1" id="rSave">${esc(T('save'))}</button></div>
+  </div></div>`;
+  const setPick = p => { pick = p; document.getElementById('wA').classList.toggle('on', p === 'A'); document.getElementById('wB').classList.toggle('on', p === 'B'); };
+  document.getElementById('wA').onclick = () => setPick('A');
+  document.getElementById('wB').onclick = () => setPick('B');
+  const close = () => { host.innerHTML = ''; };
+  document.getElementById('rCancel').onclick = close;
+  document.getElementById('resModal').addEventListener('click', e => { if (e.target.id === 'resModal') close(); });
+  document.getElementById('rClear').onclick = () => { delete t.results[id]; prune(t); save(); close(); refresh(); };
+  document.getElementById('rSave').onclick = () => {
+    const va = document.getElementById('rsa').value, vb = document.getElementById('rsb').value;
+    const sa = va === '' ? null : Math.max(0, parseInt(va, 10)), sb = vb === '' ? null : Math.max(0, parseInt(vb, 10));
+    let w = pick;
+    if (!w && isNum(sa) && isNum(sb) && sa !== sb) w = sa > sb ? 'A' : 'B';
+    if (!w) { document.getElementById('rErr').textContent = T('pick_winner'); return; }
+    t.results[id] = { w, sa: isNum(sa) ? sa : null, sb: isNum(sb) ? sb : null, ta: a.id, tb: b.id, auto: false };
+    prune(t); save(); close(); refresh();
+  };
+}
+
+route(false);
+</script>
+</body>
+</html>

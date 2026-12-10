@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
+    "publier": "git add -A && git commit -m \"Mise à jour\" && git push",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },
