@@ -151,6 +151,12 @@ async function handleRequest(request, env, ctx) {
         if (!env.LIVE_HUB) {
           return jsonResponse({ error: "La page Live n'est pas encore configurée sur ce déploiement." }, 500);
         }
+        // Publier un match sur la page Live demande d'être connecté (lire la page reste public).
+        if (url.searchParams.get("role") === "scorer") {
+          let account = null;
+          try { account = await getAccount(request, env); } catch (e) { account = null; }
+          if (!account) return jsonResponse({ error: "Connexion requise pour partager un match en direct." }, 401);
+        }
         return env.LIVE_HUB.get(env.LIVE_HUB.idFromName("main")).fetch(request);
       }
       if (!LIVE_CODE_RE.test(code)) {
@@ -302,6 +308,8 @@ function sanitizeLive(d) {
   const over = !!d.matchOver;
   return {
     matchName: liveStr(d.matchName, 60),
+    tid: typeof d.tid === "string" && /^[a-zA-Z0-9_-]{1,24}$/.test(d.tid) ? d.tid : "",
+    tname: liveStr(d.tname, 60),
     nameA: liveStr(d.nameA, 60), nameB: liveStr(d.nameB, 60),
     teamLabelA: liveStr(d.teamLabelA, 24), teamLabelB: liveStr(d.teamLabelB, 24),
     s1: liveInt(d.s1, 3), s2: liveInt(d.s2, 3),

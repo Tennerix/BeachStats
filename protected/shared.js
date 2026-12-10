@@ -94,6 +94,10 @@ function pushLiveState() {
     const st = buildLiveState();
     st.id = liveShareCode;
     st.matchName = (typeof matchName === 'string') ? matchName : '';
+    if (typeof tournamentRef !== 'undefined' && tournamentRef && tournamentRef.id) {
+      st.tid = String(tournamentRef.id);
+      st.tname = tournamentRef.name || '';
+    }
     const payload = JSON.stringify(st);
     if (liveSocket && liveSocket.readyState === WebSocket.OPEN) {
       try { liveSocket.send(payload); } catch (e) {}
@@ -104,9 +108,18 @@ function pushLiveState() {
   }, 400);
 }
 
-function toggleLiveShare() {
+async function toggleLiveShare() {
   if (liveShareCode) {
     openLiveModal();
+    return;
+  }
+  // Partager un match sur la page Live publique demande un compte.
+  let connected = false;
+  try { connected = !!(await (await fetch('/api/tier')).json()).email; } catch (e) { connected = true; /* hors ligne : on laisse essayer */ }
+  if (!connected) {
+    if (confirm(t('live_login_needed'))) {
+      location.href = '/compte?next=' + encodeURIComponent(location.pathname + location.search);
+    }
     return;
   }
   liveShareCode = genLiveCode();

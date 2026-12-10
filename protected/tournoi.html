@@ -565,7 +565,7 @@ function playMatch(id) {
   const q = new URLSearchParams({
     j1: j.j1, j2: j.j2, j3: j.j3, j4: j.j4, mode,
     teamA: nmA.slice(0, 24), teamB: nmB.slice(0, 24),
-    matchName, tid: t.id, tmatch: id
+    matchName, tid: t.id, tmatch: id, tname: t.name.slice(0, 60)
   });
   window.location.href = path + '?' + q.toString();
 }

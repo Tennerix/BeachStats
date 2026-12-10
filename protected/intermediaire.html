@@ -266,6 +266,12 @@ body{
 .btn-faute.b:hover{background:rgba(239,68,68,.2);transform:scale(1.02)}
 
 .foot-wrap{width:100%;max-width:580px;margin-bottom:10px}
+.foot-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn-foot.a{border-color:var(--blue);color:var(--blue);background:rgba(59,130,246,.06)}
+.btn-foot.a:hover{background:rgba(59,130,246,.18)}
+.btn-foot.b{border-color:var(--orange);color:var(--orange);background:rgba(249,115,22,.06)}
+.btn-foot.b:hover{background:rgba(249,115,22,.18)}
+.btn-foot{font-size:13px;letter-spacing:1px;padding:.65rem .3rem}
 .btn-foot{width:100%;padding:.65rem;border-radius:10px;border:1px dashed var(--red);background:rgba(239,68,68,.06);color:var(--red);
   font-family:Barlow Condensed,sans-serif;font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .15s}
 .btn-foot:hover{background:rgba(239,68,68,.18)}
@@ -825,7 +831,7 @@ if ('serviceWorker' in navigator) {
   </div>
 </div>
 
-<div class="foot-wrap"><button class="btn-foot" id="footFaultBtn" onclick="footFault()" data-i18n="btn_foot_fault">🦶 Faute de pied</button></div>
+<div class="foot-wrap foot-two"><button class="btn-foot a" id="footFaultBtnA" onclick="footFault('A')" data-i18n="btn_foot_a">🦶 Faute de pied · A</button><button class="btn-foot b" id="footFaultBtnB" onclick="footFault('B')" data-i18n="btn_foot_b">🦶 Faute de pied · B</button></div>
 
 <div class="actions">
   <button class="btn-action undo" onclick="undo()" data-i18n="btn_undo">↩ Annuler</button>
@@ -918,7 +924,8 @@ const I18N = {
     team_prefix: "Équipe ",
     live_modal_title: "📡 Partage en direct",
     live_modal_desc: "Ton match apparaît dans la page Live, visible par tout le monde en direct, sans que personne puisse rien modifier. Le lien ci-dessous ouvre cette page.",
-    live_copy_btn: "Copier", live_copied: "Copié !",
+    live_copy_btn: "Copier",
+    live_login_needed: "Pour partager ton match sur la page Live, connecte-toi à ton compte (gratuit). Aller à la page de connexion ?", live_copied: "Copié !",
     live_modal_note: "Il reste affiché tant que tu marques des points, puis 2 h après la fin du match.",
     live_stop_btn: "Arrêter le partage", live_close_btn: "Fermer",
     header_team: "Équipe", header_points: "Points",
@@ -926,7 +933,7 @@ const I18N = {
     stats_detailed_title: "Stats détaillées",
     point_winner: "Point gagnant", point_winner_sub: "Coup gagnant",
     point_fault: "Faute directe",
-    shot_pied: "Faute de pied", btn_foot_fault: "🦶 Faute de pied", point_fault_sub_a: "Point à B", point_fault_sub_b: "Point à A",
+    shot_pied: "Faute de pied", btn_foot_a: "🦶 Faute de pied · A", btn_foot_b: "🦶 Faute de pied · B", foot_who: "Quel joueur a fait la faute de pied ?", point_fault_sub_a: "Point à B", point_fault_sub_b: "Point à A",
     log_title: "Journal du match",
     match_winner: "Vainqueur du match", ws_winners_a: "Winners A", ws_winners_b: "Winners B",
     ws_faults_a: "Fautes A", ws_faults_b: "Fautes B",
@@ -978,7 +985,8 @@ const I18N = {
     team_prefix: "Team ",
     live_modal_title: "📡 Live sharing",
     live_modal_desc: "Your match appears on the Live page, visible to everyone in real time, and nobody can change anything. The link below opens that page.",
-    live_copy_btn: "Copy", live_copied: "Copied!",
+    live_copy_btn: "Copy",
+    live_login_needed: "To share your match on the Live page, log in to your account (free). Go to the login page?", live_copied: "Copied!",
     live_modal_note: "It stays listed while you score points, then for 2 h after the match ends.",
     live_stop_btn: "Stop sharing", live_close_btn: "Close",
     header_team: "Team", header_points: "Points",
@@ -986,7 +994,7 @@ const I18N = {
     stats_detailed_title: "Detailed stats",
     point_winner: "Winner", point_winner_sub: "Winning shot",
     point_fault: "Unforced error",
-    shot_pied: "Foot fault", btn_foot_fault: "🦶 Foot fault", point_fault_sub_a: "Point to B", point_fault_sub_b: "Point to A",
+    shot_pied: "Foot fault", btn_foot_a: "🦶 Foot fault · A", btn_foot_b: "🦶 Foot fault · B", foot_who: "Which player foot-faulted?", point_fault_sub_a: "Point to B", point_fault_sub_b: "Point to A",
     log_title: "Match log",
     match_winner: "Match winner", ws_winners_a: "Winners A", ws_winners_b: "Winners B",
     ws_faults_a: "Errors A", ws_faults_b: "Errors B",
@@ -1038,7 +1046,8 @@ const I18N = {
     team_prefix: "Equipe ",
     live_modal_title: "📡 Compartilhamento ao vivo",
     live_modal_desc: "Sua partida aparece na página Ao vivo, visível para todos em tempo real, sem que ninguém possa alterar nada. O link abaixo abre essa página.",
-    live_copy_btn: "Copiar", live_copied: "Copiado!",
+    live_copy_btn: "Copiar",
+    live_login_needed: "Para compartilhar sua partida na página Ao vivo, entre na sua conta (grátis). Ir para a página de login?", live_copied: "Copiado!",
     live_modal_note: "Ela fica listada enquanto você marcar pontos e por 2 h depois do fim da partida.",
     live_stop_btn: "Parar compartilhamento", live_close_btn: "Fechar",
     header_team: "Equipe", header_points: "Pontos",
@@ -1046,7 +1055,7 @@ const I18N = {
     stats_detailed_title: "Stats detalhadas",
     point_winner: "Winner", point_winner_sub: "Golpe vencedor",
     point_fault: "Erro não forçado",
-    shot_pied: "Falta de pé", btn_foot_fault: "🦶 Falta de pé", point_fault_sub_a: "Ponto para B", point_fault_sub_b: "Ponto para A",
+    shot_pied: "Falta de pé", btn_foot_a: "🦶 Falta de pé · A", btn_foot_b: "🦶 Falta de pé · B", foot_who: "Qual jogador cometeu a falta de pé?", point_fault_sub_a: "Ponto para B", point_fault_sub_b: "Ponto para A",
     log_title: "Histórico da partida",
     match_winner: "Vencedor da partida", ws_winners_a: "Winners A", ws_winners_b: "Winners B",
     ws_faults_a: "Erros A", ws_faults_b: "Erros B",
@@ -1152,7 +1161,7 @@ const players = {
 // rencontre pour que la page Tournoi récupère le résultat automatiquement.
 let matchName = (_p.get('matchName') || (_savedIdentity && _savedIdentity.matchName) || '').slice(0, 60);
 let tournamentRef = (_p.get('tid') && _p.get('tmatch'))
-  ? { id: _p.get('tid'), match: _p.get('tmatch') }
+  ? { id: _p.get('tid'), match: _p.get('tmatch'), name: (_p.get('tname') || '').slice(0, 60) }
   : ((_savedIdentity && _savedIdentity.tournamentRef) || null);
 const _MN_PH = { fr: 'Nom du match (optionnel)', en: 'Match name (optional)', pt: 'Nome do jogo (opcional)' };
 function syncMatchNameInput() {
@@ -1867,7 +1876,7 @@ function closeShotModal() {
 // ── FAUTE DE PIED ────────────────────────────────────────────────────────
 // Faute de pied du serveur : comptée comme une faute directe de l'équipe qui
 // sert (le point va à l'adversaire), sans passer par le choix du coup.
-function footFault() {
+function footFault(team) {
   if (matchOver) return;
   ensureTimerRunning();
   const pending = serverQuestionNeeded();
@@ -1875,9 +1884,33 @@ function footFault() {
   if (pending === 'second') { askSecondTeamServer(); return; }
   const srv = computeCurrentServer();
   if (!srv) return;
-  pendingShot = 'pied';
-  pendingPlayerNum = (statsMode === 'joueur' && srv.key) ? parseInt(srv.key.slice(1), 10) : null;
-  scorePoint(srv.team === 'A' ? 2 : 1, 'faute');
+  const winner = team === 'A' ? 2 : 1;
+  const finish = (num) => { pendingShot = 'pied'; pendingPlayerNum = num; scorePoint(winner, 'faute'); };
+  if (statsMode !== 'joueur') { finish(null); return; }
+  if (team === srv.team && srv.key) { finish(parseInt(srv.key.slice(1), 10)); return; }
+  askFootPlayer(team, finish);
+}
+// Mode "par joueur" : on demande qui a fait la faute (sauf pour le serveur, déjà connu).
+function askFootPlayer(team, cb) {
+  const modal = document.getElementById('serverModal');
+  const title = document.getElementById('serverModalTitle');
+  const wrap = document.getElementById('serverModalBtns');
+  if (!modal) { cb(null); return; }
+  title.textContent = t('foot_who');
+  wrap.innerHTML = '';
+  (team === 'A' ? ['j1', 'j2'] : ['j3', 'j4']).forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'server-modal-btn team-' + team.toLowerCase();
+    b.textContent = players[k];
+    b.onclick = () => { modal.classList.remove('show'); cb(parseInt(k.slice(1), 10)); };
+    wrap.appendChild(b);
+  });
+  const c = document.createElement('button');
+  c.className = 'server-modal-btn';
+  c.textContent = t('btn_cancel');
+  c.onclick = () => modal.classList.remove('show');
+  wrap.appendChild(c);
+  modal.classList.add('show');
 }
 
 function confirmShot(shotKey) {

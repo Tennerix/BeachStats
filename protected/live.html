@@ -109,6 +109,15 @@ body{font-family:Barlow,sans-serif;min-height:100vh;background:var(--bg);color:v
   font-family:Barlow Condensed,sans-serif;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
 .tab.on{border-color:var(--gold);color:var(--gold)}
 
+.bubbles{width:100%;max-width:560px;display:flex;gap:8px;overflow-x:auto;padding:0 0 .8rem;margin-top:-.2rem;scrollbar-width:none}
+.bubbles::-webkit-scrollbar{display:none}
+.bubble{flex-shrink:0;padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--muted);
+  font-family:Barlow,sans-serif;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.bubble b{font-family:Barlow Condensed,sans-serif;font-weight:900;margin-left:4px}
+.bubble.on{border-color:var(--gold);color:var(--gold);background:var(--hover)}
+.group-title{width:100%;max-width:560px;font-family:Barlow Condensed,sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--gold);margin:.4rem 0 .6rem;display:flex;align-items:center;gap:8px}
+.group-title::after{content:'';flex:1;height:1px;background:var(--border)}
 .state-msg{width:100%;max-width:560px;background:var(--card);border:1px solid var(--border);border-radius:16px;
   padding:2.2rem 1.5rem;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
 
@@ -203,6 +212,7 @@ if ('serviceWorker' in navigator) {
   <button class="tab" id="tabDone" onclick="setTab('done')"></button>
 </div>
 
+<div class="bubbles" id="bubbles" style="display:none"></div>
 <div id="content"><div class="state-msg" data-i18n="connecting">Connexion…</div></div>
 <div class="footer-note" data-i18n="footer_note">Mis à jour en direct, dès qu'un point est marqué</div>
 
@@ -231,6 +241,7 @@ const I18N = {
     stat_winners: "Winners", stat_faults: "Fautes directes", stat_points_won: "Points gagnés",
     ago_now: "À l'instant", ago_s: "il y a {n} s", ago_m: "il y a {n} min", ago_h: "il y a {n} h",
     footer_note: "Mis à jour en direct, dès qu'un point est marqué",
+    all_matches: "Tous", free_matches: "Matchs libres",
   },
   en: {
     live_label: "Live", settings_theme: "Theme", settings_lang: "Language", back: "‹ Back",
@@ -254,6 +265,7 @@ const I18N = {
     stat_winners: "Winners", stat_faults: "Unforced errors", stat_points_won: "Points won",
     ago_now: "Just now", ago_s: "{n} s ago", ago_m: "{n} min ago", ago_h: "{n} h ago",
     footer_note: "Updated live, as soon as a point is scored",
+    all_matches: "All", free_matches: "Single matches",
   },
   pt: {
     live_label: "Ao vivo", settings_theme: "Tema", settings_lang: "Idioma", back: "‹ Voltar",
@@ -277,6 +289,7 @@ const I18N = {
     stat_winners: "Winners", stat_faults: "Erros não forçados", stat_points_won: "Pontos ganhos",
     ago_now: "Agora mesmo", ago_s: "há {n} s", ago_m: "há {n} min", ago_h: "há {n} h",
     footer_note: "Atualizado ao vivo, assim que um ponto é marcado",
+    all_matches: "Todos", free_matches: "Partidas avulsas",
   },
 };
 
@@ -345,6 +358,7 @@ const liveBadge = document.getElementById('liveBadge');
 const matches = new Map();          // id -> état du match
 const expanded = new Set(focusId ? [focusId] : []);
 let tab = 'live';
+let sel = 'all';                    // bulle choisie : 'all' | id de tournoi | '_free'
 let clockOffset = 0;                // décalage horloge serveur / appareil
 let connected = false, hasList = false;
 let socket = null, reconnectTimer = null;
@@ -354,6 +368,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const nowMs = () => Date.now() + clockOffset;
 
 function setTab(x) { tab = x; render(); }
+function setSel(x) { sel = x; render(); }
 
 function ago(ms) {
   const s = Math.max(0, Math.round((nowMs() - ms) / 1000));
@@ -361,6 +376,16 @@ function ago(ms) {
   if (s < 60) return t('ago_s', { n: s });
   if (s < 3600) return t('ago_m', { n: Math.round(s / 60) });
   return t('ago_h', { n: Math.round(s / 3600) });
+}
+
+// Dans un groupe de tournoi, le nom du tournoi est déjà dans l'en-tête : on le retire du titre.
+function cardName(m) {
+  let n = m.matchName || t('match_default');
+  if (m.tname) {
+    const suf = ' · ' + m.tname;
+    if (n.endsWith(suf) && n.length > suf.length) n = n.slice(0, -suf.length);
+  }
+  return n;
 }
 
 function matchCard(m) {
@@ -395,7 +420,7 @@ function matchCard(m) {
     </div>` : '';
   const cell = (c, k) => `<div class="cell ${c[k + 'w'] ? 'won' : ''}">${c[k]}</div>`;
   return `<div class="card ${m.id === focusId ? 'focus' : ''}" id="m-${m.id}">
-    <div class="m-top"><div class="m-name">${esc(m.matchName || t('match_default'))}</div>${chip}</div>
+    <div class="m-top"><div class="m-name">${esc(cardName(m))}</div>${chip}</div>
     <div class="score-header"><span>${t('header_team')}</span><span>S1</span><span>S2</span><span>S3</span><span>${t('header_points')}</span></div>
     <div class="team-row a ${aWon ? 'win' : ''}">
       <div><div class="team-name">${esc(labelA)}</div><div class="team-players">${esc(m.nameA || '')}</div></div>
@@ -434,11 +459,36 @@ function render() {
     return;
   }
   const list = tab === 'live' ? live : done;
+
+  // groupes : un par tournoi, plus les matchs libres
+  const groups = new Map();   // clé -> { title, items }
+  list.forEach(m => {
+    const key = m.tid ? 't:' + m.tid : '_free';
+    if (!groups.has(key)) groups.set(key, { key: m.tid || '_free', title: m.tid ? (m.tname || t('match_default')) : t('free_matches'), tourney: !!m.tid, items: [] });
+    groups.get(key).items.push(m);
+  });
+  const arr = [...groups.values()].sort((a, b) => (a.tourney === b.tourney) ? 0 : (a.tourney ? -1 : 1));
+  if (sel !== 'all' && !arr.some(g => g.key === sel)) sel = 'all';
+
+  const bub = document.getElementById('bubbles');
+  if (arr.some(g => g.tourney)) {
+    bub.style.display = 'flex';
+    bub.innerHTML = `<button class="bubble ${sel === 'all' ? 'on' : ''}" onclick="setSel('all')">${t('all_matches')}<b>${list.length}</b></button>` +
+      arr.map(g => `<button class="bubble ${sel === g.key ? 'on' : ''}" onclick="setSel('${g.key.replace(/[^a-zA-Z0-9_-]/g, '')}')">${g.tourney ? '🏆 ' : ''}${esc(g.title)}<b>${g.items.length}</b></button>`).join('');
+  } else {
+    bub.style.display = 'none';
+    sel = 'all';
+  }
+
   if (!list.length) {
     content.innerHTML = `<div class="state-msg" style="white-space:pre-line">${esc(t(tab === 'live' ? 'none_live' : 'none_done'))}</div>`;
     return;
   }
-  content.innerHTML = list.map(matchCard).join('');
+  const shown = arr.filter(g => sel === 'all' || g.key === sel);
+  const withTitles = arr.some(g => g.tourney) && sel === 'all';
+  content.innerHTML = shown.map(g =>
+    (withTitles ? `<div class="group-title">${g.tourney ? '🏆 ' : ''}${esc(g.title)}</div>` : '') + g.items.map(matchCard).join('')
+  ).join('');
 }
 
 function connect() {
