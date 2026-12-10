@@ -1,4 +1,5 @@
 import { handleMatches } from "./matches.js";
+import { handleTournaments } from "./tournaments.js";
 import { handleAuth, getAccount, getAccountTier, linkLicense } from "./auth.js";
 import { handleAdmin, getAdmin } from "./admin.js";
 
@@ -129,6 +130,11 @@ async function handleRequest(request, env, ctx) {
     // Comptes utilisateurs : inscription, connexion, mot de passe oublié...
     if (url.pathname.startsWith("/api/auth/")) {
       return handleAuth(request, env, ctx, url);
+    }
+
+    // Tournois partagés entre comptes (invitations, synchronisation des résultats)
+    if (url.pathname.startsWith("/api/tournaments/")) {
+      return handleTournaments(request, env, url);
     }
 
     // Historique des matchs synchronisé avec le compte

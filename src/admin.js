@@ -90,6 +90,9 @@ export async function handleAdmin(request, env, url) {
     // Suppression définitive : compte, accès, matchs et connexions. Le code d'accès
     // utilisé redevient libre (pour un abus, préfère « Suspendre »).
     await env.DB.batch([
+      env.DB.prepare("DELETE FROM shared_tournament_members WHERE tournament_id IN (SELECT id FROM shared_tournaments WHERE owner_id = ?1)").bind(user.id),
+      env.DB.prepare("DELETE FROM shared_tournaments WHERE owner_id = ?1").bind(user.id),
+      env.DB.prepare("DELETE FROM shared_tournament_members WHERE email = ?1").bind(email),
       env.DB.prepare("DELETE FROM matches WHERE user_id = ?1").bind(user.id),
       env.DB.prepare("DELETE FROM entitlements WHERE user_id = ?1").bind(user.id),
       env.DB.prepare("DELETE FROM sessions WHERE user_id = ?1").bind(user.id),

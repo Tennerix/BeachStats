@@ -171,6 +171,29 @@ table.std tr.me td{font-weight:700}
 .bm-act button.go{background:var(--gold);border-color:var(--gold);color:#0a0f1a}
 .bm-lbl{font-family:Barlow Condensed,sans-serif;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 @media(max-width:380px){.row2{grid-template-columns:1fr}}
+.mem{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border);font-size:14px;overflow-wrap:anywhere}
+.mem:first-of-type{border-top:0}
+.mem .who{flex:1;min-width:0}
+.mem .tag{font-size:11.5px;color:var(--muted);letter-spacing:.5px}
+.mem button{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer}
+.invrow{display:flex;gap:8px;margin-top:.7rem}
+.invrow input{flex:1;min-width:0}
+.invrow .btn{width:auto;flex:none}
+.badge{display:inline-block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:0 7px;margin-left:6px;vertical-align:middle;font-family:Barlow Condensed,sans-serif}
+.invbox{background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:.8rem 1rem;margin-top:.8rem;font-size:14px}
+.invbox .acts{display:flex;gap:8px;margin-top:.6rem}
+.choose{display:flex;flex-direction:column;gap:10px;margin:.8rem 0 .4rem}
+.choose button{display:block;text-align:left;width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-family:Barlow,sans-serif}
+.choose button b{display:block;font-family:Barlow Condensed,sans-serif;font-size:17px;letter-spacing:1px;text-transform:uppercase}
+.choose button span{font-size:12.5px;color:var(--muted)}
+.choose button.go{border-color:var(--gold)}
+.choose button.go b{color:var(--gold)}
+.sttab{width:100%;border-collapse:collapse;font-size:14px;margin:.5rem 0}
+.sttab td{padding:6px 4px;border-top:1px solid var(--border);text-align:center}
+.sttab td:first-child{text-align:right;width:34%;font-family:Barlow Condensed,sans-serif;font-size:17px;font-weight:700}
+.sttab td:last-child{text-align:left;width:34%;font-family:Barlow Condensed,sans-serif;font-size:17px;font-weight:700}
+.sttab td:nth-child(2){color:var(--muted);font-size:12.5px}
+.sttab tr.h td{border-top:0;font-size:12px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-family:inherit}
 </style>
 <script>
 if ('serviceWorker' in navigator) {
@@ -198,6 +221,17 @@ const LS_KEY = 'beachstats_tournaments';
 
 const I18N = {
   fr: {
+    collab_title:'Collaborateurs', collab_hint:'Invite un autre compte : il verra ce tournoi, pourra entrer des scores et faire les stats. Il doit se connecter avec cette adresse e-mail.',
+    invite_ph:'E-mail du compte à inviter', invite_btn:'Inviter', invite_ok:'Invitation envoyée : la personne la verra dans sa liste de tournois.', invite_already:'Cette adresse est déjà invitée.',
+    login_needed:'Connecte-toi à ton compte (gratuit) pour inviter quelqu\'un sur ce tournoi.', login_btn:'Se connecter', unverified_t:'Confirme ton adresse e-mail pour partager un tournoi.',
+    role_owner:'créateur', role_pending:'invitation en attente', you_tag:'toi', kick:'Retirer', confirm_kick:'Retirer {e} de ce tournoi ?',
+    leave_t:'Quitter ce tournoi', confirm_leave:'Quitter ce tournoi ? Tu n\'y auras plus accès.', delete_shared:'Supprimer pour tout le monde',
+    confirm_delete_shared:'Supprimer ce tournoi pour tout le monde (toi et les invités) ? Impossible à annuler.',
+    shared_badge:'Partagé', invitations:'Invitations', invited_by:'{e} t\'invite sur « {n} »', accept:'Accepter', refuse:'Refuser',
+    gone_t:'Ce tournoi n\'est plus partagé avec toi : il reste en copie sur cet appareil.', sync_err:'Action impossible pour le moment.',
+    choose_title:'Comment saisir ce match ?', choose_stats:'Jouer avec les stats', choose_stats_d:'Ouvre le match en direct ({lv}). Le score est repris automatiquement.',
+    choose_score:'Entrer seulement le score', choose_score_d:'Sans stats : tu saisis le résultat à la main.',
+    by_lbl:'Saisi par {x}', stats_title:'Stats du match', st_points:'Points gagnés', st_winners:'Points gagnants', st_faults:'Fautes directes', st_foot:'Fautes de pied', st_set:'Set {n}', close:'Fermer',
     home:'Accueil', view_tree:'Tableau', view_list:'Liste', tournaments:'Tournois', new_tournament:'Nouveau tournoi',
     empty:'Aucun tournoi pour le moment. Crée-en un pour suivre ta place, match après match.',
     name:'Nom du tournoi', fmt:'Format',
@@ -231,6 +265,17 @@ const I18N = {
     stats_hint:'Les stats avancées sont réservées aux abonnés.', vs:'contre'
   },
   en: {
+    collab_title:'Collaborators', collab_hint:'Invite another account: they will see this tournament, enter scores and record stats. They must log in with this e-mail address.',
+    invite_ph:'E-mail of the account to invite', invite_btn:'Invite', invite_ok:'Invitation sent: they will see it in their tournament list.', invite_already:'This address is already invited.',
+    login_needed:'Log in to your (free) account to invite someone to this tournament.', login_btn:'Log in', unverified_t:'Confirm your e-mail address to share a tournament.',
+    role_owner:'owner', role_pending:'invitation pending', you_tag:'you', kick:'Remove', confirm_kick:'Remove {e} from this tournament?',
+    leave_t:'Leave this tournament', confirm_leave:'Leave this tournament? You will lose access to it.', delete_shared:'Delete for everyone',
+    confirm_delete_shared:'Delete this tournament for everyone (you and the guests)? This cannot be undone.',
+    shared_badge:'Shared', invitations:'Invitations', invited_by:'{e} invites you to « {n} »', accept:'Accept', refuse:'Decline',
+    gone_t:'This tournament is no longer shared with you: a copy stays on this device.', sync_err:'Not possible right now.',
+    choose_title:'How do you want to enter this match?', choose_stats:'Play with stats', choose_stats_d:'Opens the live match ({lv}). The score is picked up automatically.',
+    choose_score:'Enter the score only', choose_score_d:'No stats: you type the result by hand.',
+    by_lbl:'Entered by {x}', stats_title:'Match stats', st_points:'Points won', st_winners:'Winners', st_faults:'Unforced errors', st_foot:'Foot faults', st_set:'Set {n}', close:'Close',
     home:'Home', view_tree:'Bracket', view_list:'List', tournaments:'Tournaments', new_tournament:'New tournament',
     empty:'No tournament yet. Create one to follow your place, match after match.',
     name:'Tournament name', fmt:'Format',
@@ -264,6 +309,17 @@ const I18N = {
     stats_hint:'Advanced stats are for subscribers.', vs:'vs'
   },
   pt: {
+    collab_title:'Colaboradores', collab_hint:'Convide outra conta: ela verá este torneio, poderá lançar placares e fazer as estatísticas. Ela deve entrar com este e-mail.',
+    invite_ph:'E-mail da conta a convidar', invite_btn:'Convidar', invite_ok:'Convite enviado: a pessoa o verá na lista de torneios.', invite_already:'Este e-mail já foi convidado.',
+    login_needed:'Entre na sua conta (grátis) para convidar alguém para este torneio.', login_btn:'Entrar', unverified_t:'Confirme seu e-mail para compartilhar um torneio.',
+    role_owner:'criador', role_pending:'convite pendente', you_tag:'você', kick:'Remover', confirm_kick:'Remover {e} deste torneio?',
+    leave_t:'Sair deste torneio', confirm_leave:'Sair deste torneio? Você perderá o acesso.', delete_shared:'Excluir para todos',
+    confirm_delete_shared:'Excluir este torneio para todos (você e os convidados)? Não dá para desfazer.',
+    shared_badge:'Compartilhado', invitations:'Convites', invited_by:'{e} convida você para « {n} »', accept:'Aceitar', refuse:'Recusar',
+    gone_t:'Este torneio não é mais compartilhado com você: uma cópia fica neste aparelho.', sync_err:'Não foi possível agora.',
+    choose_title:'Como lançar este jogo?', choose_stats:'Jogar com estatísticas', choose_stats_d:'Abre o jogo ao vivo ({lv}). O placar é importado automaticamente.',
+    choose_score:'Só lançar o placar', choose_score_d:'Sem estatísticas: você digita o resultado.',
+    by_lbl:'Lançado por {x}', stats_title:'Estatísticas do jogo', st_points:'Pontos ganhos', st_winners:'Winners', st_faults:'Erros não forçados', st_foot:'Faltas de pé', st_set:'Set {n}', close:'Fechar',
     home:'Início', view_tree:'Chaveamento', view_list:'Lista', tournaments:'Torneios', new_tournament:'Novo torneio',
     empty:'Nenhum torneio por enquanto. Crie um para acompanhar sua posição, jogo após jogo.',
     name:'Nome do torneio', fmt:'Formato',
@@ -320,15 +376,247 @@ function loadAll() {
   try { const a = JSON.parse(localStorage.getItem(LS_KEY)); return Array.isArray(a) ? a : []; } catch (e) { return []; }
 }
 let data = loadAll();
-function save() {
+function persist() {
   try { localStorage.setItem(LS_KEY, JSON.stringify(data)); return true; }
   catch (e) { toast(T('saved_full')); return false; }
+}
+// Tout enregistrement passe par ici : pour un tournoi partagé, on repère si la
+// structure (nom, équipes...) a changé, puis on planifie l'envoi au serveur.
+function save() {
+  if (cur && cur.shared) {
+    const h = metaHash(cur);
+    if (h !== cur.mhash) { cur.mhash = h; cur.mts = Date.now(); }
+    scheduleSync();
+  }
+  return persist();
 }
 function toast(msg) {
   const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg;
   document.body.appendChild(d); setTimeout(() => d.remove(), 3200);
 }
 const getT = id => data.find(t => t.id === id);
+
+// ═════════ TOURNOIS PARTAGÉS (invitation d'autres comptes) ═════════
+let ME = null;            // e-mail du compte connecté (null : non connecté)
+let ME_STATE = 'unknown'; // 'unknown' | 'in' | 'out' | 'unverified'
+let syncBusy = false, syncTimer = null, pollTimer = null;
+const metaOf = t => ({ name: t.name, format: t.format, nGroups: t.nGroups, qualif: t.qualif, page: t.page || 'avancees', created: t.created, teams: t.teams.map(x => ({ id: x.id, name: x.name })) });
+const metaHash = t => JSON.stringify(metaOf(t));
+const canon = x => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v)) ? Object.keys(v).sort().reduce((o, kk) => { if (v[kk] !== undefined) o[kk] = v[kk]; return o; }, {}) : v);
+const noTs = x => { if (!x) return x; const c = Object.assign({}, x); delete c.ts; return c; };
+
+async function api(path, body) {
+  try {
+    const opt = body === undefined ? { credentials: 'same-origin' } : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+    const r = await fetch(path, opt);
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    j._status = r.status; j._ok = r.ok;
+    if (r.status === 401) ME_STATE = 'out';
+    if (r.status === 403 && j.unverified) ME_STATE = 'unverified';
+    return j;
+  } catch (e) { return { _status: 0, _ok: false, error: 'network' }; }
+}
+async function loadMe() {
+  try {
+    const j = await (await fetch('/api/tier', { credentials: 'same-origin' })).json();
+    ME = j && j.email ? String(j.email).toLowerCase() : null;
+    ME_STATE = ME ? 'in' : 'out';
+  } catch (e) {}
+}
+function resultsDiff(t) {
+  const srv = t.srv || {}, out = {}, now = Date.now();
+  for (const [mid, r] of Object.entries(t.results || {})) {
+    const s = srv[mid];
+    if (!s || s.del || canon(noTs(s)) !== canon(noTs(r))) out[mid] = Object.assign({}, r, { ts: now });
+  }
+  for (const [mid, s] of Object.entries(srv)) if (!s.del && !(t.results || {})[mid]) out[mid] = { del: 1, ts: now };
+  return out;
+}
+function scheduleSync() {
+  if (syncTimer) return;
+  syncTimer = setTimeout(() => { syncTimer = null; syncNow(); }, 700);
+}
+function isTyping() { const a = document.activeElement; return !!(a && a.tagName === 'INPUT' && a.type === 'text'); }
+
+// Envoie nos changements (s'il y en a) et récupère ceux des autres.
+async function syncNow() {
+  const t0 = cur;
+  if (!t0 || !t0.shared || syncBusy || ME_STATE === 'out') return;
+  syncBusy = true;
+  const id = t0.id;
+  try {
+    const diff = resultsDiff(t0);
+    const sentMts = t0.mts || 0;
+    const metaDirty = sentMts > (t0.smts || 0);
+    const sentEach = {}; for (const [k, v] of Object.entries(t0.results || {})) sentEach[k] = canon(v);
+    let r;
+    if (metaDirty || Object.keys(diff).length) r = await api('/api/tournaments/push', { id, meta: metaDirty ? Object.assign(metaOf(t0), { mts: sentMts }) : undefined, results: diff });
+    else r = await api('/api/tournaments/get?id=' + encodeURIComponent(id) + '&v=' + (t0.sv || 0));
+    const t = getT(id); if (!t) return;
+    if (r._status === 404 && r.gone) { t.shared = false; delete t.srv; persist(); toast(T('gone_t')); if (cur && cur.id === id) renderDetail(true); return; }
+    if (!r._ok) return;
+    let memChanged = false, resChanged = false, metaChanged = false, skipMeta = false;
+    if (r.members) { const mh = canon(r.members); if (mh !== t.memH) { t.memH = mh; t.members = r.members; memChanged = true; } }
+    t.role = r.role || t.role;
+    if (r.unchanged) {
+      t.sv = r.version;
+    } else {
+      // Résultats : ce que renvoie le serveur fait foi, sauf pour un match que l'utilisateur vient de modifier pendant l'échange.
+      const remote = r.results || {}, nowRes = t.results || {};
+      for (const mid of new Set([...Object.keys(remote), ...Object.keys(nowRes)])) {
+        const nowC = nowRes[mid] === undefined ? undefined : canon(nowRes[mid]);
+        if (nowC !== sentEach[mid]) continue; // modifié entre-temps : on le garde, il partira au prochain envoi
+        const rr = remote[mid];
+        if (!rr || rr.del) { if (nowRes[mid]) { delete nowRes[mid]; resChanged = true; } }
+        else { if (canon(noTs(nowRes[mid])) !== canon(noTs(rr))) resChanged = true; nowRes[mid] = rr; }
+      }
+      t.results = nowRes; t.srv = remote;
+      // Structure : idem (et pas pendant que l'utilisateur tape un nom d'équipe).
+      if (r.meta && (t.mts || 0) === sentMts) {
+        if (isTyping()) skipMeta = true;
+        else {
+          const nm = r.meta, before = metaHash(t);
+          t.name = nm.name; t.format = nm.format; t.nGroups = nm.nGroups; t.qualif = nm.qualif; t.page = nm.page; t.teams = nm.teams;
+          t.mhash = metaHash(t); t.mts = nm.mts || t.mts; t.smts = nm.mts || 0;
+          if (before !== t.mhash) metaChanged = true;
+        }
+      }
+      if (!skipMeta) t.sv = r.version;
+    }
+    persist();
+    if (cur && cur.id === id) {
+      if (metaChanged) renderDetail(true);
+      else { if (resChanged) refresh(); if (memChanged || resChanged) renderCollab(); }
+    }
+    if (Object.keys(resultsDiff(t)).length) scheduleSync();
+  } finally { syncBusy = false; }
+}
+function ensurePoll() {
+  if (pollTimer) return;
+  pollTimer = setInterval(() => { if (!document.hidden && cur && cur.shared) syncNow(); }, 10000);
+}
+
+// Liste : récupère les tournois partagés qu'on a rejoints ailleurs + les invitations reçues.
+let invitations = [];
+async function refreshShared() {
+  const r = await api('/api/tournaments/list');
+  if (!r._ok) { invitations = []; return; }
+  ME = r.me || ME; ME_STATE = 'in';
+  invitations = r.invitations || [];
+  const ids = new Set((r.shared || []).map(x => x.id));
+  let changed = false;
+  for (const t of data) if (t.shared && !ids.has(t.id)) { t.shared = false; delete t.srv; changed = true; }
+  for (const s of (r.shared || [])) {
+    if (getT(s.id)) { const t = getT(s.id); t.shared = true; t.role = s.role; continue; }
+    const g = await api('/api/tournaments/get?id=' + encodeURIComponent(s.id));
+    if (!g._ok || !g.meta) continue;
+    const m = g.meta, res = {};
+    for (const [k, v] of Object.entries(g.results || {})) if (!v.del) res[k] = v;
+    data.push({ id: s.id, name: m.name, format: m.format, nGroups: m.nGroups, qualif: m.qualif, page: m.page, created: m.created, teams: m.teams, mine: null, results: res, launch: {}, shared: true, role: g.role, srv: g.results || {}, sv: g.version, mts: m.mts || 0, smts: m.mts || 0, members: g.members, memH: canon(g.members) });
+    data[data.length - 1].mhash = metaHash(data[data.length - 1]);
+    changed = true;
+  }
+  if (changed) persist();
+}
+async function answerInvite(id, accept) {
+  const r = await api('/api/tournaments/respond', { id, accept });
+  if (!r._ok) { toast(T('sync_err')); return; }
+  await refreshShared(); route(false);
+}
+
+// Rend le tournoi courant partageable (copie sur le serveur) puis invite.
+async function ensureShared(t) {
+  if (t.shared) return true;
+  if (ME_STATE === 'out') { toast(T('login_needed')); return false; }
+  const now = Date.now();
+  if (!t.mts) { t.mhash = metaHash(t); t.mts = now; }
+  const results = {}; for (const [k, v] of Object.entries(t.results || {})) results[k] = Object.assign({}, v, { ts: now });
+  const r = await api('/api/tournaments/share', { id: t.id, meta: Object.assign(metaOf(t), { mts: t.mts }), results });
+  if (!r._ok) { toast(r.unverified ? T('unverified_t') : (r.error || T('sync_err'))); return false; }
+  t.shared = true; t.role = 'owner'; t.owner = true; t.srv = results; t.smts = t.mts; t.sv = r.version || 1; t.mhash = metaHash(t);
+  persist(); ensurePoll();
+  return true;
+}
+async function inviteMember() {
+  const t = cur; if (!t) return;
+  const inp = document.getElementById('invEmail'); const email = (inp.value || '').trim().toLowerCase();
+  if (!email) return;
+  if (!(await ensureShared(t))) return;
+  const r = await api('/api/tournaments/invite', { id: t.id, email });
+  if (!r._ok) { toast(r.error || T('sync_err')); return; }
+  toast(r.already ? T('invite_already') : T('invite_ok'));
+  inp.value = '';
+  syncBusy = false; await syncNow(); renderDetail(true);
+}
+async function kickMember(email) {
+  if (!confirm(T('confirm_kick', { e: email }))) return;
+  const r = await api('/api/tournaments/kick', { id: cur.id, email });
+  if (!r._ok) { toast(r.error || T('sync_err')); return; }
+  syncBusy = false; await syncNow(); renderCollab();
+}
+function renderCollab() {
+  const el = document.getElementById('collabCard'); if (!el || !cur) return;
+  const t = cur;
+  const keep = (document.getElementById('invEmail') || {}).value || '';
+  const hadFocus = document.activeElement && document.activeElement.id === 'invEmail';
+  let body = '';
+  if (ME_STATE === 'out') {
+    body = `<p class="hint">${esc(T('login_needed'))}</p><a class="btn" href="/compte?next=${encodeURIComponent('/tournoi')}"><i class="ti ti-login"></i>${esc(T('login_btn'))}</a>`;
+  } else {
+    const mem = t.shared && Array.isArray(t.members) ? t.members : (ME ? [{ email: ME, status: 'owner' }] : []);
+    const isOwner = !t.shared || t.role === 'owner';
+    body = `<p class="hint" style="margin:0 0 .5rem">${esc(T('collab_hint'))}</p>` + mem.map(x => {
+      const tag = x.status === 'owner' ? T('role_owner') : x.status === 'pending' ? T('role_pending') : '';
+      const me = ME && String(x.email).toLowerCase() === ME ? ` · ${T('you_tag')}` : '';
+      const kick = (isOwner && x.status !== 'owner') ? `<button onclick="kickMember(${esc(JSON.stringify(x.email)).replace(/"/g, '&quot;')})">${esc(T('kick'))}</button>` : '';
+      return `<div class="mem"><span class="who">${esc(x.email)}<br><span class="tag">${esc(tag + me)}</span></span>${kick}</div>`;
+    }).join('') + `<div class="invrow"><input type="email" id="invEmail" maxlength="120" autocomplete="off" placeholder="${esc(T('invite_ph'))}" value="${esc(keep)}"><button class="btn primary" onclick="inviteMember()"><i class="ti ti-user-plus"></i>${esc(T('invite_btn'))}</button></div>`;
+  }
+  el.innerHTML = `<h2><i class="ti ti-users-group"></i>${esc(T('collab_title'))}</h2>${body}`;
+  if (hadFocus) { const i = document.getElementById('invEmail'); if (i) { i.focus(); const l = i.value.length; try { i.setSelectionRange(l, l); } catch (e) {} } }
+}
+
+// Choix à chaque match : jouer avec les stats, ou entrer seulement le score.
+function chooseMode(id) {
+  const t = cur; if (!t) return;
+  const C = compute(t), m = C.byId[id]; if (!m) return;
+  const a = C.res(m.a), b = C.res(m.b); if (!(a.k === 'team' && b.k === 'team')) return;
+  const lvKey = { points: 'lv_points', base: 'lv_base', intermediaire: 'lv_inter', avancees: 'lv_avancees', pro: 'lv_pro' }[t.page || 'avancees'] || 'lv_avancees';
+  const host = document.getElementById('modalHost');
+  host.innerHTML = `<div class="modal" id="chModal"><div class="modal-box">
+    <h3>${esc(T('choose_title'))}</h3><p class="sub" style="margin-bottom:.2rem">${esc(C.label(m))} · ${esc(teamName(t, a.id))} ${esc(T('vs'))} ${esc(teamName(t, b.id))}</p>
+    <div class="choose">
+      <button class="go" id="chStats"><b>📊 ${esc(T('choose_stats'))}</b><span>${esc(T('choose_stats_d', { lv: T(lvKey) }))}</span></button>
+      <button id="chScore"><b>✏️ ${esc(T('choose_score'))}</b><span>${esc(T('choose_score_d'))}</span></button>
+    </div>
+    <div class="actions"><button class="btn small" style="flex:1" id="chCancel">${esc(T('cancel'))}</button></div>
+  </div></div>`;
+  const close = () => { host.innerHTML = ''; };
+  document.getElementById('chCancel').onclick = close;
+  document.getElementById('chModal').addEventListener('click', e => { if (e.target.id === 'chModal') close(); });
+  document.getElementById('chStats').onclick = () => { close(); playMatch(id); };
+  document.getElementById('chScore').onclick = () => { close(); openResult(id); };
+}
+
+// Stats d'un match joué avec stats (visibles par tous les participants).
+function showStats(id) {
+  const t = cur, r = t && t.results[id]; if (!r || !r.st) return;
+  const C = compute(t), m = C.byId[id]; if (!m) return;
+  const a = C.res(m.a), b = C.res(m.b);
+  const st = r.st;
+  const row = (lbl, x, y) => (x === undefined && y === undefined) ? '' : `<tr><td>${esc(x === undefined ? '–' : x)}</td><td>${esc(lbl)}</td><td>${esc(y === undefined ? '–' : y)}</td></tr>`;
+  let html = `<table class="sttab"><tr class="h"><td>${esc(teamName(t, a.id))}</td><td></td><td>${esc(teamName(t, b.id))}</td></tr>`
+    + row(T('st_points'), st.pA, st.pB) + row(T('st_winners'), st.wA, st.wB) + row(T('st_faults'), st.fA, st.fB)
+    + ((st.foA || st.foB) ? row(T('st_foot'), st.foA || 0, st.foB || 0) : '');
+  (st.sets || []).forEach((s, i) => { html += `<tr class="h"><td colspan="3">${esc(T('st_set', { n: i + 1 }))}</td></tr>` + row(T('st_points'), s.pA, s.pB) + row(T('st_winners'), s.wA, s.wB) + row(T('st_faults'), s.fA, s.fB); });
+  html += '</table>';
+  const meta = [r.by ? T('by_lbl', { x: r.by }) : '', st.dur || ''].filter(Boolean).join(' · ');
+  const host = document.getElementById('modalHost');
+  host.innerHTML = `<div class="modal" id="stModal"><div class="modal-box"><h3>${esc(T('stats_title'))}</h3><p class="sub" style="margin-bottom:.3rem">${esc(C.label(m))}</p>${html}${meta ? `<p class="hint">${esc(meta)}</p>` : ''}<div class="actions"><button class="btn small" style="flex:1" id="stClose">${esc(T('close'))}</button></div></div></div>`;
+  const close = () => { host.innerHTML = ''; };
+  document.getElementById('stClose').onclick = close;
+  document.getElementById('stModal').addEventListener('click', e => { if (e.target.id === 'stModal') close(); });
+}
 
 // ── noms ────────────────────────────────────────────────────────────────
 function teamName(t, id) {
@@ -526,7 +814,21 @@ function importResults(t) {
       const s1 = parts[0] || 0, s2 = parts[1] || 0;
       const sameOrder = L.a === a.id;
       const g = Array.isArray(r.setHistory) ? r.setHistory.filter(x => x && isNum(x.a) && isNum(x.b)).map(x => sameOrder ? [x.a, x.b] : [x.b, x.a]) : [];
-      t.results[id] = { w: winTeam === a.id ? 'A' : 'B', sa: sameOrder ? s1 : s2, sb: sameOrder ? s2 : s1, g, ta: a.id, tb: b.id, auto: true, histId: r.id };
+      const res = { w: winTeam === a.id ? 'A' : 'B', sa: sameOrder ? s1 : s2, sb: sameOrder ? s2 : s1, g, ta: a.id, tb: b.id, auto: true, histId: r.id };
+      // Résumé des stats (visible par tous les participants du tournoi), orienté comme le tableau (A/B).
+      const S = r.stats;
+      if (S && typeof S === 'object') {
+        const pk = (o, k) => o ? (sameOrder ? o[k + 'A'] : o[k + 'B']) : undefined, pk2 = (o, k) => o ? (sameOrder ? o[k + 'B'] : o[k + 'A']) : undefined;
+        const st = { wA: pk(S, 'w'), wB: pk2(S, 'w'), fA: pk(S, 'f'), fB: pk2(S, 'f'), pA: pk(S, 'p'), pB: pk2(S, 'p') };
+        const F = r.statsFull;
+        if (F && (isNum(F.fA_pied) || isNum(F.fB_pied))) { st.foA = (sameOrder ? F.fA_pied : F.fB_pied) || 0; st.foB = (sameOrder ? F.fB_pied : F.fA_pied) || 0; }
+        if (Array.isArray(r.setSnapshots)) st.sets = r.setSnapshots.slice(0, 5).map(o => ({ pA: pk(o, 'p'), pB: pk2(o, 'p'), wA: pk(o, 'w'), wB: pk2(o, 'w'), fA: pk(o, 'f'), fB: pk2(o, 'f') }));
+        if (r.duration) st.dur = String(r.duration).slice(0, 12);
+        Object.keys(st).forEach(k => { if (st[k] === undefined) delete st[k]; });
+        if (Object.keys(st).length) res.st = st;
+      }
+      if (ME) res.by = ME.split('@')[0].slice(0, 30);
+      t.results[id] = res;
       changed = true;
     });
   if (changed) { prune(t); save(); }
@@ -574,14 +876,17 @@ function playMatch(id) {
 let cur = null;          // tournoi ouvert
 const app = document.getElementById('app');
 
+let started = false; // on attend de savoir qui est connecté avant d'afficher (le nom de l'auteur est joint aux résultats importés)
 function route(keep) {
+  if (!started) return;
   data = loadAll();
   const h = decodeURIComponent((location.hash || '').replace(/^#/, ''));
   document.getElementById('homeTxt').textContent = T('home');
   if (h === 'new') { cur = null; renderCreate(); return; }
   const t = h && getT(h);
-  if (t) { cur = t; importResults(t); renderDetail(keep === true); return; }
+  if (t) { cur = t; importResults(t); renderDetail(keep === true); if (t.shared) { syncNow(); ensurePoll(); } return; }
   cur = null; renderList();
+  refreshShared().then(() => { if (!cur && !(location.hash || '').replace('#', '')) { data = loadAll(); renderList(); } });
 }
 window.addEventListener('hashchange', () => route(false));
 window.addEventListener('pageshow', () => route(true));
@@ -595,9 +900,10 @@ function renderList() {
   window.scrollTo(0, 0);
   app.innerHTML = `<h1>${esc(T('tournaments'))}</h1>
     <a class="btn primary" href="#new" style="margin-top:.8rem"><i class="ti ti-plus"></i>${esc(T('new_tournament'))}</a>
+    ${invitations.length ? `<h2 style="margin-top:1rem">${esc(T('invitations'))}</h2>` + invitations.map(v => `<div class="invbox">${esc(T('invited_by', { e: v.invitedBy || v.ownerEmail, n: v.name }))}<div class="acts"><button class="btn small primary" onclick="answerInvite('${esc(v.id)}',true)">${esc(T('accept'))}</button><button class="btn small" onclick="answerInvite('${esc(v.id)}',false)">${esc(T('refuse'))}</button></div></div>`).join('') : ''}
     ${data.length ? data.slice().sort((a, b) => b.created - a.created).map(t => {
       const tot = totalMatches(t), d = doneMatches(t), pct = tot ? Math.min(100, Math.round(100 * d / tot)) : 0;
-      return `<a class="tcard" href="#${encodeURIComponent(t.id)}"><b>${esc(t.name)}</b><span>${esc(fmtName(t.format))} · ${esc(T('nteams', { n: t.teams.length }))} · ${esc(T('progress', { d, n: tot }))}</span><div class="bar"><i style="width:${pct}%"></i></div></a>`;
+      return `<a class="tcard" href="#${encodeURIComponent(t.id)}"><b>${esc(t.name)}${t.shared ? `<span class="badge">${esc(T('shared_badge'))}</span>` : ''}</b><span>${esc(fmtName(t.format))} · ${esc(T('nteams', { n: t.teams.length }))} · ${esc(T('progress', { d, n: tot }))}</span><div class="bar"><i style="width:${pct}%"></i></div></a>`;
     }).join('') : `<p class="sub" style="margin-top:1.2rem">${esc(T('empty'))}</p>`}`;
 }
 
@@ -697,9 +1003,10 @@ function renderDetail(keepScroll) {
   app.innerHTML = `
     <a class="back" href="#" style="display:inline-flex;margin-top:.3rem"><i class="ti ti-chevron-left"></i><span>${esc(T('back_list'))}</span></a>
     <h1>${esc(t.name)}</h1>
-    <p class="sub">${esc(fmtName(t.format))} · ${esc(T('nteams', { n: t.teams.length }))} · <span id="progTxt"></span>
+    <p class="sub">${esc(fmtName(t.format))} · ${esc(T('nteams', { n: t.teams.length }))} · <span id="progTxt"></span>${t.shared ? `<span class="badge">${esc(T('shared_badge'))}</span>` : ''}
       <a href="javascript:void(0)" onclick="renameTournament()" style="color:var(--gold);margin-left:6px">${esc(T('rename'))}</a></p>
     <div class="card" id="mineCard"></div>
+    <div class="card" id="collabCard"></div>
     <div class="card"><h2><i class="ti ti-users"></i>${esc(T('teams'))}</h2>
       <div id="teamList">${t.teams.map((tm, i) => `<div class="team-row">
         <label class="me ${t.mine === tm.id ? 'on' : ''}"><input type="radio" name="mine" ${t.mine === tm.id ? 'checked' : ''} onchange="setMine('${tm.id}')">${esc(T('me'))}</label>
@@ -710,13 +1017,14 @@ function renderDetail(keepScroll) {
     <div id="sched"></div>
     <div class="card" style="display:flex;flex-direction:column;gap:8px">
       <button class="btn" onclick="resetResults()"><i class="ti ti-eraser"></i>${esc(T('reset_results'))}</button>
-      <button class="btn danger" onclick="deleteTournament()"><i class="ti ti-trash"></i>${esc(T('delete_t'))}</button>
+      <button class="btn danger" onclick="deleteTournament()"><i class="ti ti-trash"></i>${esc(t.shared ? (t.role === 'owner' ? T('delete_shared') : T('leave_t')) : T('delete_t'))}</button>
     </div>`;
   document.querySelectorAll('#teamList input[type=text]').forEach(inp => inp.addEventListener('input', () => {
     const tm = t.teams.find(x => x.id === inp.dataset.id); if (!tm) return;
     tm.name = inp.value.slice(0, 30); save(); refresh();
   }));
   refresh();
+  renderCollab();
   if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
 }
 function refresh() {
@@ -740,9 +1048,16 @@ function resetResults() {
   if (!confirm(T('confirm_reset'))) return;
   cur.results = {}; save(); refresh();
 }
-function deleteTournament() {
-  if (!confirm(T('confirm_delete'))) return;
-  data = data.filter(x => x.id !== cur.id); save(); location.hash = '';
+async function deleteTournament() {
+  const t = cur; if (!t) return;
+  if (t.shared) {
+    const owner = t.role === 'owner';
+    if (!confirm(owner ? T('confirm_delete_shared') : T('confirm_leave'))) return;
+    const r = await api('/api/tournaments/' + (owner ? 'delete' : 'leave'), { id: t.id });
+    if (!r._ok && r._status !== 404) { toast(r.error || T('sync_err')); return; }
+  } else if (!confirm(T('confirm_delete'))) return;
+  cur = null;
+  data = data.filter(x => x.id !== t.id); persist(); location.hash = '';
 }
 
 function renderMine() {
@@ -756,7 +1071,7 @@ function renderMine() {
       const a = C.res(nx.m.a), b = C.res(nx.m.b);
       const opp = (a.k === 'team' && a.id === t.mine) ? b : a;
       body = `<div class="next"><small>${esc(T('next_match'))}</small><b>${esc(C.label(nx.m))}</b><br>${esc(teamName(t, t.mine))} ${esc(T('vs'))} ${esc(opp.k === 'team' ? teamName(t, opp.id) : opp.label || '')}</div>
-        <button class="btn primary" onclick="playMatch('${nx.m.id}')"><i class="ti ti-player-play"></i>${esc(T('play_next'))}</button>`;
+        <button class="btn primary" onclick="chooseMode('${nx.m.id}')"><i class="ti ti-player-play"></i>${esc(T('play_next'))}</button>`;
     } else if (nx.msg === 'waiting_opp') {
       body = `<div class="msg">${esc(T('waiting_opp', { m: C.label(nx.m) }))}</div>`;
     } else {
@@ -798,7 +1113,7 @@ function matchCard(t, C, m) {
     const cls = (isWin ? 'win ' : '') + (src.k === 'wait' ? 'pend ' : '') + (src.k === 'team' && src.id === t.mine ? 'me' : '');
     return `<div class="m-line ${cls}"><span>${esc(srcName(t, src))}</span><b>${esc(sc)}</b></div>`;
   };
-  const acts = playable ? `${r ? '' : `<button class="btn small primary" onclick="playMatch('${m.id}')"><i class="ti ti-player-play"></i>${esc(T('play'))}</button>`}<button class="btn small" onclick="openResult('${m.id}')"><i class="ti ti-pencil"></i>${esc(T('result'))}</button>` : '';
+  const acts = playable ? `${r && r.st ? `<button class="btn small" onclick="showStats('${m.id}')" title="${esc(T('stats_title'))}"><i class="ti ti-chart-bar"></i></button>` : ''}${r ? '' : `<button class="btn small primary" onclick="chooseMode('${m.id}')"><i class="ti ti-player-play"></i>${esc(T('play'))}</button>`}<button class="btn small" onclick="openResult('${m.id}')"><i class="ti ti-pencil"></i>${esc(T('result'))}</button>` : '';
   return `<div class="m ${mine ? 'mine' : ''} ${bye ? 'bye' : ''}"><div class="m-top"><span class="m-label">${esc(C.label(m))}</span><span class="m-actions">${acts}</span></div>${line(a, 'A')}${line(b, 'B')}</div>`;
 }
 function getView() { try { return localStorage.getItem('beachstats_tourney_view') === 'list' ? 'list' : 'tree'; } catch (e) { return 'tree'; } }
@@ -815,7 +1130,7 @@ function treeCard(t, C, m) {
     const cls = (isWin ? 'win ' : '') + (src.k === 'wait' ? 'pend ' : '') + (src.k === 'team' && src.id === t.mine ? 'me' : '');
     return `<div class="m-line ${cls}"><span>${esc(srcName(t, src))}</span><b>${esc(sc)}</b></div>`;
   };
-  const acts = playable ? `<div class="bm-act">${r ? '' : `<button class="go" onclick="playMatch('${m.id}')" title="${esc(T('play'))}">▶</button>`}<button onclick="openResult('${m.id}')" title="${esc(T('result'))}">✎</button></div>` : '';
+  const acts = playable ? `<div class="bm-act">${r && r.st ? `<button onclick="showStats('${m.id}')" title="${esc(T('stats_title'))}">📊</button>` : ''}${r ? '' : `<button class="go" onclick="chooseMode('${m.id}')" title="${esc(T('play'))}">▶</button>`}<button onclick="openResult('${m.id}')" title="${esc(T('result'))}">✎</button></div>` : '';
   return `<div class="bm ${mine ? 'mine' : ''} ${bye ? 'bye' : ''}"><div class="bm-lbl">${esc(C.label(m))}</div>${line(a, 'A')}${line(b, 'B')}${acts}</div>`;
 }
 function bracketTree(t, C) {
@@ -892,7 +1207,7 @@ function openResult(id) {
   };
 }
 
-route(false);
+Promise.race([loadMe(), new Promise(r => setTimeout(r, 1500))]).then(() => { started = true; route(false); });
 </script>
 </body>
 </html>
