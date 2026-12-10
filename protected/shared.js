@@ -94,6 +94,47 @@ function connectLiveSocket() {
     if (liveShareCode) setTimeout(connectLiveSocket, 3000);
   });
   liveSocket.addEventListener('error', () => {});
+  // Le serveur a retiré ce match (aucune action depuis 20 min, ou suppression par l'admin).
+  liveSocket.addEventListener('message', ev => {
+    let m = null;
+    try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (m && m.type === 'stopped' && liveShareCode && m.id === liveShareCode) {
+      stopLiveShare(true);
+      try { alert(t('live_idle_stop')); } catch (e) {}
+    }
+  });
+}
+
+// Codes de live lancés depuis cet appareil et pas encore arrêtés : permet de
+// nettoyer ceux qui seraient restés actifs "pour rien" (page quittée, match
+// recommencé...) au lieu d'en empiler plusieurs sur la page Live.
+const LIVE_REG_KEY = 'beachstats_live_codes';
+// Chaque entrée garde le niveau de stats d'où le live a été lancé (k) : un autre onglet
+// ouvert sur un autre niveau n'est jamais touché.
+function liveRegGet() { try { const a = JSON.parse(localStorage.getItem(LIVE_REG_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && typeof x.c === 'string') : []; } catch (e) { return []; } }
+function liveRegSet(a) { try { localStorage.setItem(LIVE_REG_KEY, JSON.stringify(a.slice(-10))); } catch (e) {} }
+function liveRegAdd(code) { const a = liveRegGet().filter(x => x.c !== code); a.push({ c: code, k: (typeof PROGRESS_KEY !== 'undefined' ? PROGRESS_KEY : '') }); liveRegSet(a); }
+function liveRegRemove(code) { liveRegSet(liveRegGet().filter(x => x.c !== code)); }
+
+// Arrête tous les lives enregistrés sur cet appareil, sauf `keep` (le live du match en cours).
+function reapOrphanLives(keep) {
+  const myKey = (typeof PROGRESS_KEY !== 'undefined' ? PROGRESS_KEY : '');
+  const orphans = liveRegGet().filter(x => x.k === myKey && x.c !== keep).map(x => x.c);
+  if (!orphans.length || typeof WebSocket === 'undefined') return;
+  const batch = orphans.slice(0, 3); // le serveur accepte 3 identifiants par connexion
+  try {
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const ws = new WebSocket(proto + '//' + location.host + '/api/live/hub?role=scorer');
+    ws.addEventListener('open', () => {
+      batch.forEach((code, i) => setTimeout(() => {
+        try { ws.send(JSON.stringify({ type: 'stop', id: code })); } catch (e) {}
+        liveRegRemove(code);
+      }, i * 300));
+      setTimeout(() => { try { ws.close(); } catch (e) {} }, batch.length * 300 + 500);
+    });
+    // refusé (non connecté) : on garde la liste pour une prochaine fois
+    ws.addEventListener('error', () => {});
+  } catch (e) {}
 }
 
 function pushLiveState() {
@@ -110,6 +151,7 @@ function pushLiveState() {
       st.tid = String(tournamentRef.id);
       st.tname = tournamentRef.name || '';
     }
+    if (st.matchOver) liveRegRemove(liveShareCode);
     const payload = JSON.stringify(st);
     if (liveSocket && liveSocket.readyState === WebSocket.OPEN) {
       try { liveSocket.send(payload); } catch (e) {}
@@ -135,6 +177,11 @@ async function toggleLiveShare() {
     return;
   }
   liveShareCode = genLiveCode();
+  liveRegAdd(liveShareCode);
+  reapOrphanLives(liveShareCode);
+  // On mémorise tout de suite le code dans le match en cours : si on quitte la page
+  // puis qu'on reprend le match, le même live est retrouvé (pas un deuxième).
+  if (typeof saveProgress === 'function') { try { saveProgress(); } catch (e) {} }
   document.getElementById('liveShareBtn').classList.add('active');
   connectLiveSocket();
   pushLiveState();
@@ -163,11 +210,12 @@ function copyLiveLink() {
   setTimeout(() => { btn.textContent = original; }, 1500);
 }
 
-function stopLiveShare() {
+function stopLiveShare(fromServer) {
   if (liveSharePushTimer) { clearInterval(liveSharePushTimer); liveSharePushTimer = null; }
+  if (liveShareCode) liveRegRemove(liveShareCode);
   if (liveSocket) {
     // prévient la page Live pour que le match disparaisse tout de suite
-    try { if (liveSocket.readyState === WebSocket.OPEN) liveSocket.send(JSON.stringify({ type: 'stop', id: liveShareCode })); } catch(e) {}
+    try { if (!fromServer && liveSocket.readyState === WebSocket.OPEN) liveSocket.send(JSON.stringify({ type: 'stop', id: liveShareCode })); } catch(e) {}
     try { liveSocket.close(); } catch(e) {}
     liveSocket = null;
   }
@@ -175,6 +223,7 @@ function stopLiveShare() {
   livePendingPayload = null;
   document.getElementById('liveShareBtn').classList.remove('active');
   closeLiveModal();
+  if (typeof saveProgress === 'function') { try { saveProgress(); } catch (e) {} }
 }
 
 // ── SCORE LOGIC ───────────────────────────────────────────────────────────────
@@ -410,7 +459,8 @@ function loadProgress() {
     const raw = localStorage.getItem(PROGRESS_KEY);
     if (!raw) return null;
     const snap = JSON.parse(raw);
-    if (snap.p1===0 && snap.p2===0 && snap.g1===0 && snap.g2===0 && snap.s1===0 && snap.s2===0) return null;
+    // Un match à 0-0 n'est pas proposé à la reprise, sauf s'il a un live en cours (sinon on le perdrait et on en relancerait un autre).
+    if (snap.p1===0 && snap.p2===0 && snap.g1===0 && snap.g2===0 && snap.s1===0 && snap.s2===0 && !snap.liveShareCode) return null;
     return snap;
   } catch(e) { return null; }
 }

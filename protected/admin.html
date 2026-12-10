@@ -30,12 +30,26 @@ input[type=search]{width:100%;background:var(--card);color:var(--text);border:1p
 .ok{color:var(--green)}.no{color:var(--orange)}
 .err{padding:16px;color:var(--orange)}
 a{color:var(--gold)}
+h2{font-size:16px;margin:18px 0 8px;color:var(--gold);letter-spacing:.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2 .bulk{margin-left:auto;display:flex;gap:6px}
+h2 button{background:transparent;color:var(--orange);border:1px solid var(--orange);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+h2 button:disabled{opacity:.5}
+.lv{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.lv .t{flex:1;min-width:0}
+.lv .n{font-weight:700;word-break:break-word}
+.lv .d{font-size:12px;color:var(--muted);margin-top:2px}
+.lv button{background:transparent;color:var(--orange);border:1px solid var(--orange);border-radius:8px;padding:8px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;flex:none}
+.lv button:disabled{opacity:.5}
+.idle{color:var(--orange)}
 </style>
 </head>
 <body>
 <h1>ADMINISTRATION</h1>
 <div class="sub" id="sub">Chargement…</div>
 <div class="grid" id="totals"></div>
+<h2>LIVES EN COURS <span class="sub" id="livesCount" style="margin:0"></span><span class="bulk"><button id="livesOver">Vider les terminés</button><button id="livesAll">Tout supprimer</button></span></h2>
+<div id="lives"></div>
+<h2>COMPTES</h2>
 <input type="search" id="q" placeholder="Rechercher une adresse e-mail" autocomplete="off">
 <div id="list"></div>
 <p class="sub"><a href="/compte">← Mon compte</a></p>
@@ -108,6 +122,53 @@ a{color:var(--gold)}
     })
     .catch(function () { $('sub').textContent = ''; $('list').appendChild(el('div', 'err', 'Accès refusé ou erreur de chargement.')); });
   }
+  function ago(ms) {
+    var m = Math.floor(ms / 60000);
+    if (m < 1) return 'à l\'instant';
+    if (m < 60) return 'il y a ' + m + ' min';
+    return 'il y a ' + Math.floor(m / 60) + ' h ' + (m % 60) + ' min';
+  }
+  function liveTitle(l) {
+    var a = l.teamLabelA || l.nameA || 'Équipe A', b = l.teamLabelB || l.nameB || 'Équipe B';
+    return (l.matchName ? l.matchName + ' — ' : '') + a + ' vs ' + b;
+  }
+  function renderLives(d) {
+    var box = $('lives'); box.textContent = '';
+    var lives = (d && d.lives) || [], now = (d && d.now) || Date.now();
+    var running = lives.filter(function (l) { return !l.matchOver; }).length;
+    $('livesCount').textContent = lives.length ? '(' + running + ' en cours, ' + (lives.length - running) + ' terminé' + (lives.length - running > 1 ? 's' : '') + ')' : '';
+    $('livesAll').disabled = !lives.length;
+    $('livesOver').disabled = lives.length === running;
+    if (!lives.length) { box.appendChild(el('div', 'sub', 'Aucun live en ce moment.')); return; }
+    lives.forEach(function (l) {
+      var c = el('div', 'lv'), t = el('div', 't');
+      t.appendChild(el('div', 'n', liveTitle(l)));
+      var idle = now - l.changedAt;
+      var d2 = el('div', 'd');
+      d2.appendChild(document.createTextNode('Sets ' + l.s1 + '-' + l.s2 + ' · Jeux ' + l.g1 + '-' + l.g2 + (l.tname ? ' · ' + l.tname : '') + (l.matchOver ? ' · terminé' : '') + ' · code ' + l.id + ' · dernière action '));
+      d2.appendChild(el('span', (!l.matchOver && idle > 10 * 60000) ? 'idle' : '', ago(idle)));
+      t.appendChild(d2);
+      var b = el('button', '', 'Supprimer');
+      b.onclick = function () { actLive({ id: l.id }, b); };
+      c.appendChild(t); c.appendChild(b); box.appendChild(c);
+    });
+  }
+  function actLive(body, btn) {
+    btn.disabled = true;
+    fetch('/api/admin/lives/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (r) { if (!r.ok) { alert(r.d.error || 'Erreur'); btn.disabled = false; return; } loadLives(); })
+      .catch(function () { btn.disabled = false; alert('Erreur réseau'); });
+  }
+  function loadLives() {
+    fetch('/api/admin/lives', { credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(renderLives)
+      .catch(function () { $('lives').textContent = ''; $('lives').appendChild(el('div', 'sub', 'Impossible de charger les lives.')); });
+  }
+  $('livesAll').onclick = function () { if (confirm('Supprimer tous les lives (en cours et terminés) ?')) actLive({ all: true }, this); };
+  $('livesOver').onclick = function () { actLive({ onlyOver: true }, this); };
+  loadLives(); setInterval(loadLives, 15000);
   load();
   $('q').addEventListener('input', renderList);
 })();

@@ -294,10 +294,11 @@ export class LiveMatch {
 const LIVE_MAX_MATCHES = 150;          // plafond de matchs affichés en même temps
 const LIVE_MAX_IDS_PER_SOCKET = 3;     // un scoreur n'a besoin que d'un match
 const LIVE_MIN_GAP_MS = 200;           // anti-flood : 1 message / 200 ms / connexion
-const LIVE_STALE_MS = 3 * 3600 * 1000; // match en cours sans nouvelle depuis 3 h : retiré
+const LIVE_STALE_MS = 20 * 60 * 1000;  // match en cours sans aucune action (score) depuis 20 min : retiré
 const LIVE_ACTIVE_MS = 10 * 60 * 1000;  // compté « en direct » s'il a donné signe de vie depuis 10 min
 const LIVE_DONE_KEEP_MS = 2 * 3600 * 1000; // match terminé : reste visible 2 h
-const LIVE_SWEEP_MS = 5 * 60 * 1000;
+const LIVE_SWEEP_MS = 2 * 60 * 1000;
+const LIVE_DEAD_KEEP_MS = 24 * 3600 * 1000; // un match retiré (inactivité / admin) ne peut pas être republié pendant 24 h
 
 function liveInt(v, max) {
   v = Math.floor(Number(v));
@@ -340,21 +341,45 @@ export class LiveHub {
     this.ctx = ctx;
     this.env = env;
     this.matches = new Map();
+    this.dead = new Map(); // id -> date de retrait (matchs supprimés : on ignore leurs messages)
     this.lastMsg = new WeakMap();
     // Recharge les matchs au réveil (l'objet est mis en veille entre deux messages).
     ctx.blockConcurrencyWhile(async () => {
       const all = await ctx.storage.list({ prefix: "m:" });
       for (const [k, v] of all) this.matches.set(k.slice(2), v);
+      const dead = await ctx.storage.list({ prefix: "x:" });
+      for (const [k, v] of dead) this.dead.set(k.slice(2), v);
     });
   }
 
   async fetch(request) {
     // Nombre de matchs en cours (affiché sur l'accueil) : simple lecture, sans WebSocket.
-    if (new URL(request.url).pathname.endsWith("/count")) {
+    const reqPath = new URL(request.url).pathname;
+    // Routes internes réservées à l'administration (appelées par le Worker, jamais exposées telles quelles).
+    if (reqPath === "/__admin/list") {
+      const list = [...this.matches.values()].map(m => ({
+        id: m.id, matchName: m.matchName || "", nameA: m.nameA || "", nameB: m.nameB || "",
+        teamLabelA: m.teamLabelA || "", teamLabelB: m.teamLabelB || "", tname: m.tname || "",
+        s1: m.s1 || 0, s2: m.s2 || 0, g1: m.g1 || 0, g2: m.g2 || 0,
+        matchOver: !!m.matchOver, updatedAt: m.updatedAt || 0, changedAt: m.changedAt || m.updatedAt || 0,
+      })).sort((a, b) => b.changedAt - a.changedAt);
+      return new Response(JSON.stringify({ now: Date.now(), lives: list }), { headers: { "Content-Type": "application/json" } });
+    }
+    if (reqPath === "/__admin/remove" && request.method === "POST") {
+      let body = {};
+      try { body = await request.json(); } catch (e) {}
+      let ids = [];
+      if (body.all === true) ids = [...this.matches.keys()];
+      else if (body.onlyOver === true) ids = [...this.matches.values()].filter(m => m.matchOver).map(m => m.id);
+      else if (typeof body.id === "string" && LIVE_CODE_RE.test(body.id)) ids = [body.id];
+      for (const id of ids) await this.kill(id);
+      return new Response(JSON.stringify({ ok: true, removed: ids.length }), { headers: { "Content-Type": "application/json" } });
+    }
+    if (reqPath.endsWith("/count")) {
       const now = Date.now();
       let live = 0;
       for (const m of this.matches.values()) {
-        if (!m.matchOver && now - m.updatedAt < LIVE_ACTIVE_MS) live++;
+        if (!m.matchOver && now - m.updatedAt < LIVE_ACTIVE_MS && now - (m.changedAt || m.updatedAt) < LIVE_STALE_MS) live++;
       }
       return new Response(JSON.stringify({ live }), { headers: { "Content-Type": "application/json" } });
     }
@@ -382,6 +407,25 @@ export class LiveHub {
     }
   }
 
+  // Retire un match (inactivité ou suppression admin), prévient son scoreur et
+  // l'empêche de le republier tout seul avec son battement de cœur.
+  async kill(id) {
+    if (this.matches.delete(id)) {
+      await this.ctx.storage.delete("m:" + id);
+      this.broadcast({ type: "remove", id });
+    }
+    const now = Date.now();
+    this.dead.set(id, now);
+    await this.ctx.storage.put("x:" + id, now);
+    for (const socket of this.ctx.getWebSockets()) {
+      try {
+        const att = socket.deserializeAttachment();
+        if (att && att.ids && att.ids.includes(id)) socket.send(JSON.stringify({ type: "stopped", id }));
+      } catch (e) { /* socket fermée */ }
+    }
+    await this.ensureSweep();
+  }
+
   async ensureSweep() {
     if ((await this.ctx.storage.getAlarm()) === null) {
       await this.ctx.storage.setAlarm(Date.now() + LIVE_SWEEP_MS);
@@ -405,6 +449,11 @@ export class LiveHub {
       if (att.ids.length >= LIVE_MAX_IDS_PER_SOCKET) return;
       att.ids.push(id);
       ws.serializeAttachment(att);
+    }
+
+    if (data.type !== "stop" && this.dead.has(id)) {
+      try { ws.send(JSON.stringify({ type: "stopped", id })); } catch (e) {}
+      return;
     }
 
     if (data.type === "stop") {
@@ -432,6 +481,8 @@ export class LiveHub {
     const sameAsPrev = prev && JSON.stringify(sanitizeLive(prev)) === JSON.stringify(st);
     st.id = id;
     st.updatedAt = now;
+    // dernière vraie action (changement de score/stats) : les simples battements de cœur ne la font pas avancer
+    st.changedAt = sameAsPrev ? ((prev && prev.changedAt) || prev.updatedAt) : now;
     st.finishedAt = st.matchOver ? ((prev && prev.finishedAt) || now) : null;
     this.matches.set(id, st);
 
@@ -455,16 +506,20 @@ export class LiveHub {
   async alarm() {
     const now = Date.now();
     for (const [id, m] of [...this.matches]) {
-      const gone = m.matchOver
-        ? now - (m.finishedAt || m.updatedAt) > LIVE_DONE_KEEP_MS
-        : now - m.updatedAt > LIVE_STALE_MS;
-      if (gone) {
-        this.matches.delete(id);
-        await this.ctx.storage.delete("m:" + id);
-        this.broadcast({ type: "remove", id });
+      if (m.matchOver) {
+        if (now - (m.finishedAt || m.updatedAt) > LIVE_DONE_KEEP_MS) {
+          this.matches.delete(id);
+          await this.ctx.storage.delete("m:" + id);
+          this.broadcast({ type: "remove", id });
+        }
+      } else if (now - (m.changedAt || m.updatedAt) > LIVE_STALE_MS) {
+        await this.kill(id); // aucune action depuis 20 min
       }
     }
-    if (this.matches.size > 0) await this.ctx.storage.setAlarm(now + LIVE_SWEEP_MS);
+    for (const [id, t] of [...this.dead]) {
+      if (now - t > LIVE_DEAD_KEEP_MS) { this.dead.delete(id); await this.ctx.storage.delete("x:" + id); }
+    }
+    if (this.matches.size > 0 || this.dead.size > 0) await this.ctx.storage.setAlarm(now + LIVE_SWEEP_MS);
   }
 }
 

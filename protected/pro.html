@@ -1084,7 +1084,7 @@ const I18N = {
     live_modal_title: "📡 Partage en direct",
     live_modal_desc: "Ton match apparaît dans la page Live, visible par tout le monde en direct, sans que personne puisse rien modifier. Le lien ci-dessous ouvre cette page.",
     live_copy_btn: "Copier",
-    live_login_needed: "Pour partager ton match sur la page Live, connecte-toi à ton compte (gratuit). Aller à la page de connexion ?", live_copied: "Copié !",
+    live_idle_stop: "Live arrêté : aucune action depuis 20 minutes. Relance-le avec 📡 Live si le match continue.", live_login_needed: "Pour partager ton match sur la page Live, connecte-toi à ton compte (gratuit). Aller à la page de connexion ?", live_copied: "Copié !",
     live_modal_note: "Il reste affiché tant que tu marques des points, puis 2 h après la fin du match.",
     live_stop_btn: "Arrêter le partage", live_close_btn: "Fermer",
     header_team: "Équipe", header_points: "Points",
@@ -1160,7 +1160,7 @@ const I18N = {
     live_modal_title: "📡 Live sharing",
     live_modal_desc: "Your match appears on the Live page, visible to everyone in real time, and nobody can change anything. The link below opens that page.",
     live_copy_btn: "Copy",
-    live_login_needed: "To share your match on the Live page, log in to your account (free). Go to the login page?", live_copied: "Copied!",
+    live_idle_stop: "Live stopped: no action for 20 minutes. Press 📡 Live again if the match goes on.", live_login_needed: "To share your match on the Live page, log in to your account (free). Go to the login page?", live_copied: "Copied!",
     live_modal_note: "It stays listed while you score points, then for 2 h after the match ends.",
     live_stop_btn: "Stop sharing", live_close_btn: "Close",
     header_team: "Team", header_points: "Points",
@@ -1236,7 +1236,7 @@ const I18N = {
     live_modal_title: "📡 Compartilhamento ao vivo",
     live_modal_desc: "Sua partida aparece na página Ao vivo, visível para todos em tempo real, sem que ninguém possa alterar nada. O link abaixo abre essa página.",
     live_copy_btn: "Copiar",
-    live_login_needed: "Para compartilhar sua partida na página Ao vivo, entre na sua conta (grátis). Ir para a página de login?", live_copied: "Copiado!",
+    live_idle_stop: "Ao vivo encerrado: nenhuma ação há 20 minutos. Toque em 📡 Ao vivo de novo se a partida continuar.", live_login_needed: "Para compartilhar sua partida na página Ao vivo, entre na sua conta (grátis). Ir para a página de login?", live_copied: "Copiado!",
     live_modal_note: "Ela fica listada enquanto você marcar pontos e por 2 h depois do fim da partida.",
     live_stop_btn: "Parar compartilhamento", live_close_btn: "Fechar",
     header_team: "Equipe", header_points: "Pontos",
@@ -2315,6 +2315,7 @@ function applyProgress(snap) {
   renderPlayerSideToggles();
   if (snap.liveShareCode) {
     liveShareCode = snap.liveShareCode;
+    if (typeof liveRegAdd === 'function') { liveRegAdd(liveShareCode); reapOrphanLives(liveShareCode); }
     document.getElementById('liveShareBtn')?.classList.add('active');
     connectLiveSocket();
     pushLiveState();
@@ -2326,6 +2327,7 @@ function applyProgress(snap) {
 
 function discardResume() {
   clearProgress();
+  if (typeof reapOrphanLives === 'function') reapOrphanLives(null);
   document.getElementById('resumeOverlay').classList.remove('show');
   updateDisplay();
   logEvent('', t('log_match_created_simple'));

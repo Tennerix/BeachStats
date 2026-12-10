@@ -37,6 +37,28 @@ export async function handleAdmin(request, env, url) {
   if (!admin) return json({ error: "Introuvable." }, 404);
   const path = url.pathname;
 
+  // ── Lives en cours : liste et suppression ──
+  if (path === "/api/admin/lives" || path === "/api/admin/lives/delete") {
+    if (!env.LIVE_HUB) return json({ lives: [], now: Date.now() });
+    const hub = env.LIVE_HUB.get(env.LIVE_HUB.idFromName("main"));
+    if (path === "/api/admin/lives") {
+      if (request.method !== "GET") return json({ error: "Méthode non autorisée." }, 405);
+      const res = await hub.fetch("https://hub.internal/__admin/list");
+      return new Response(res.body, { status: res.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+    }
+    if (request.method !== "POST") return json({ error: "Méthode non autorisée." }, 405);
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== url.origin) return json({ error: "Requête refusée." }, 403);
+    if (!(request.headers.get("Content-Type") || "").includes("application/json")) return json({ error: "Requête invalide." }, 400);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Requête invalide." }, 400); }
+    const res = await hub.fetch("https://hub.internal/__admin/remove", {
+      method: "POST",
+      body: JSON.stringify({ id: body.id, all: body.all === true, onlyOver: body.onlyOver === true }),
+    });
+    return new Response(res.body, { status: res.status, headers: { "Content-Type": "application/json" } });
+  }
+
   // ── Actions : suspendre / réactiver / supprimer un compte ──
   if (path === "/api/admin/ban" || path === "/api/admin/delete") {
     if (request.method !== "POST") return json({ error: "Méthode non autorisée." }, 405);
