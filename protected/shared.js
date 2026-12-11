@@ -401,7 +401,7 @@ function cycleServerManually() {
     const played = p1 + p2;
     tiebreakOffset = played === 0 ? 0 : 1 + Math.floor((played - 1) / 2);
   }
-  const turnIndex = matchGameCount + tiebreakOffset + nextAdjustment;
+  const turnIndex = (matchGameCount - serverAnchorGames) + tiebreakOffset + nextAdjustment;
   const residue = ((turnIndex % 4) + 4) % 4;
   const secondTeam = firstServingTeam === 'A' ? 'B' : 'A';
   const nextTeam = (residue % 2 === 0) ? firstServingTeam : secondTeam;
@@ -414,6 +414,93 @@ function cycleServerManually() {
   saveProgress();
 }
 
+
+// ── ORDRE DE SERVICE À CHAQUE NOUVEAU SET ───────────────────────────────────
+// Entre deux sets (et après un tie-break) les équipes peuvent changer l'ordre
+// de leurs serveurs. On propose donc la suite normale de la rotation (déjà
+// cochée) : un seul appui sur « Valider » si c'est la bonne, sinon on corrige.
+// L'équipe qui sert en premier reste celle qui a reçu le dernier jeu.
+let setOrderPending = false;
+const SET_ORDER_TXT = {
+  fr: { title: 'Service du set suivant', hint: 'La suite de la rotation est cochée. Corrige si besoin.', first: 'Sert en premier', then: 'Sert ensuite', ok: 'Valider' },
+  en: { title: 'Serving order for the next set', hint: 'The normal rotation is selected. Change it if needed.', first: 'Serves first', then: 'Serves next', ok: 'Confirm' },
+  pt: { title: 'Saque do próximo set', hint: 'A sequência normal já está marcada. Corrija se precisar.', first: 'Saca primeiro', then: 'Saca depois', ok: 'Confirmar' }
+};
+function askSetOrder() {
+  if (!firstServingTeam || matchOver) return;
+  const modal = document.getElementById('serverModal');
+  const title = document.getElementById('serverModalTitle');
+  const wrap = document.getElementById('serverModalBtns');
+  if (!modal || !title || !wrap) return;
+  const X = SET_ORDER_TXT[typeof currentLang !== 'undefined' && SET_ORDER_TXT[currentLang] ? currentLang : 'fr'];
+  // 1er serveur du set et serveur de l'autre équipe selon la rotation actuelle
+  const keep = serverManualAdjustment;
+  const d0 = computeCurrentServer();
+  serverManualAdjustment = keep + 1;
+  const d1 = computeCurrentServer();
+  serverManualAdjustment = keep;
+  if (!d0 || !d1) return;
+  const sel = { A: null, B: null };
+  if (d0.key) sel[d0.team] = d0.key;
+  if (d1.key) sel[d1.team] = d1.key;
+  setOrderPending = true;
+  title.textContent = X.title;
+  wrap.innerHTML = '';
+  const okBtn = document.createElement('button');
+  okBtn.className = 'server-modal-btn';
+  okBtn.textContent = X.ok;
+  const paint = () => {
+    wrap.querySelectorAll('button[data-k]').forEach(b => {
+      const on = sel[b.dataset.team] === b.dataset.k;
+      b.style.borderColor = on ? 'var(--gold)' : '';
+      b.style.color = on ? 'var(--gold)' : '';
+      b.style.background = on ? 'rgba(245,197,24,.12)' : '';
+    });
+    const ready = !!(sel.A && sel.B);
+    okBtn.disabled = !ready; okBtn.style.opacity = ready ? '1' : '.45';
+    okBtn.style.borderColor = ready ? 'var(--gold)' : ''; okBtn.style.color = ready ? 'var(--gold)' : '';
+  };
+  const hint = document.createElement('div');
+  hint.style.cssText = 'font-size:13px;opacity:.75;text-align:center;margin-bottom:-4px';
+  hint.textContent = X.hint;
+  wrap.appendChild(hint);
+  [[d0.team, X.first], [d1.team, X.then]].forEach(([team, lbl]) => {
+    const group = document.createElement('div');
+    group.className = 'server-modal-group';
+    const label = document.createElement('div');
+    label.className = 'server-modal-group-label team-' + team.toLowerCase();
+    const tl = team === 'A' ? (typeof teamLabelA === 'string' ? teamLabelA : '') : (typeof teamLabelB === 'string' ? teamLabelB : '');
+    label.textContent = lbl + ' · ' + (tl.trim() || (t('team_prefix') + team));
+    group.appendChild(label);
+    const row = document.createElement('div');
+    row.className = 'server-modal-group-row';
+    (team === 'A' ? ['j1', 'j2'] : ['j3', 'j4']).forEach(k => {
+      const b = document.createElement('button');
+      b.className = 'server-modal-btn team-' + team.toLowerCase();
+      b.dataset.k = k; b.dataset.team = team;
+      b.textContent = players[k];
+      b.onclick = () => { sel[team] = k; paint(); };
+      row.appendChild(b);
+    });
+    group.appendChild(row);
+    wrap.appendChild(group);
+  });
+  okBtn.onclick = () => {
+    if (!(sel.A && sel.B)) return;
+    // nouvelle référence de rotation : l'ordre choisi pour ce set
+    firstServingTeam = d0.team;
+    serverTeamAFirst = sel.A; serverTeamBFirst = sel.B;
+    serverAnchorGames = matchGameCount;
+    serverManualAdjustment = 0; pendingCycleAdjustment = null;
+    setOrderPending = false;
+    modal.classList.remove('show');
+    updateServerBadge(); saveProgress();
+  };
+  wrap.appendChild(okBtn);
+  paint();
+  modal.classList.add('show');
+}
+
 // ── UNDO ──────────────────────────────────────────────────────────────────────
 function undo() {
   if (matchOver) { matchOver=false; document.getElementById('winnerOverlay').classList.remove('show'); }
@@ -422,6 +509,7 @@ function undo() {
   p1=last.p1; p2=last.p2; g1=last.g1; g2=last.g2; s1=last.s1; s2=last.s2;
   inTiebreak=last.inTiebreak; inSuperTiebreak=last.inSuperTiebreak;
   if (typeof last.matchGameCount === 'number') matchGameCount = last.matchGameCount;
+  if (last.srv) { firstServingTeam = last.srv.f; serverTeamAFirst = last.srv.a; serverTeamBFirst = last.srv.b; serverAnchorGames = last.srv.g || 0; serverManualAdjustment = last.srv.m || 0; }
   setHistory=last.setHistory||[];
   stats = JSON.parse(JSON.stringify(last.stats));
   setSnapshots = JSON.parse(JSON.stringify(last.setSnapshots || []));

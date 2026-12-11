@@ -1157,6 +1157,7 @@ let serverTeamAFirst = null;
 let serverTeamBFirst = null;
 let matchGameCount = 0;
 let serverManualAdjustment = 0;
+let serverAnchorGames = 0; // nombre de jeux joués quand l'ordre de service a été (re)défini : début du match, puis début de chaque set
 let pendingCycleAdjustment = null; // cran en attente si "Changer" a dû poser une question avant de l'appliquer
 
 // ── VUE DES STATS : TOTAL DU MATCH OU PAR SET ───────────────────────────────
@@ -1222,7 +1223,7 @@ let liveSharePushDebounceTimer = null;
 // ── SAVE STATE ────────────────────────────────────────────────────────────────
 function saveState() {
   history.push({
-    p1,p2,g1,g2,s1,s2,inTiebreak,inSuperTiebreak,matchGameCount,setHistory: JSON.parse(JSON.stringify(setHistory)),
+    p1,p2,g1,g2,s1,s2,inTiebreak,inSuperTiebreak,matchGameCount,srv:{f:firstServingTeam,a:serverTeamAFirst,b:serverTeamBFirst,g:serverAnchorGames,m:serverManualAdjustment},setHistory: JSON.parse(JSON.stringify(setHistory)),
     stats: JSON.parse(JSON.stringify(stats)),
     setSnapshots: JSON.parse(JSON.stringify(setSnapshots)),
     pill: document.getElementById('setPill').innerText,
@@ -1379,7 +1380,7 @@ function computeCurrentServer() {
     tiebreakOffset = played === 0 ? 0 : 1 + Math.floor((played - 1) / 2);
   }
 
-  const turnIndex = matchGameCount + tiebreakOffset + serverManualAdjustment;
+  const turnIndex = (matchGameCount - serverAnchorGames) + tiebreakOffset + serverManualAdjustment;
   const residue = ((turnIndex % 4) + 4) % 4;
 
   const secondTeam = firstServingTeam === 'A' ? 'B' : 'A';
@@ -1476,6 +1477,7 @@ function winSet(player, scoreOverride){
     document.getElementById('statusLabel').textContent = t('status_playing');
   }
   updateDisplay();
+  askSetOrder();
 }
 
 function winMatch(player) {
@@ -1658,7 +1660,7 @@ function saveProgress() {
     p1, p2, g1, g2, s1, s2, setHistory, inTiebreak, inSuperTiebreak, matchOver,
     stats, setSnapshots, history, matchLog, timerSeconds, matchStarted,
     teamLabelA, teamLabelB,
-    firstServingTeam, serverTeamAFirst, serverTeamBFirst, matchGameCount, serverManualAdjustment,
+    firstServingTeam, serverTeamAFirst, serverTeamBFirst, matchGameCount, serverManualAdjustment, serverAnchorGames, setOrderPending,
     players, mode,
     liveShareCode,
     nameA, nameB, matchName, tournamentRef, savedAt: Date.now(),
@@ -1686,6 +1688,8 @@ function applyProgress(snap) {
   serverTeamBFirst = snap.serverTeamBFirst || null;
   matchGameCount = snap.matchGameCount || 0;
   serverManualAdjustment = snap.serverManualAdjustment || 0;
+  serverAnchorGames = snap.serverAnchorGames || 0;
+  if (snap.setOrderPending) setTimeout(() => { try { askSetOrder(); } catch (e) {} }, 0);
   document.getElementById('teamLabelA').value = teamLabelA;
   document.getElementById('teamLabelB').value = teamLabelB;
   document.getElementById('setPill').textContent = !matchStarted ? t('status_warmup') : (inSuperTiebreak ? t('status_super_tb') : 'Set '+(s1+s2+1));
@@ -1726,7 +1730,7 @@ function resetMatch() {
   setHistory=[];
   timerReset();
   matchStarted=false;
-  firstServingTeam=null; serverTeamAFirst=null; serverTeamBFirst=null; matchGameCount=0; serverManualAdjustment=0;
+  firstServingTeam=null; serverTeamAFirst=null; serverTeamBFirst=null; matchGameCount=0; serverManualAdjustment=0; serverAnchorGames=0; setOrderPending=false;
   teamLabelA=''; teamLabelB='';
   document.getElementById('teamLabelA').value='';
   document.getElementById('teamLabelB').value='';
